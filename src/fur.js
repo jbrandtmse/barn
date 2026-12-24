@@ -1,13 +1,13 @@
 // Coats: streaked short hair with anisotropic sheen, fleece, feathers, shell fuzz, manes and eyes.
 import * as THREE from 'three';
-import { patch, quality } from './core.js';
+import { patch, quality, LITE } from './core.js';
 import { TEX, std, WINDV } from './materials.js';
 import { rnd, V, G } from './kit.js';
 
 const VPARS = `#include <common>\nattribute vec4 flow; varying vec3 vRest, vFlR, vFl; varying float vFur;`;
 const VMAIN = `#include <skinning_vertex>\n{ vec3 fl = flow.xyz;\n#ifdef USE_SKINNING\n fl = (bindMatrixInverse * (skinMatrix * (bindMatrix * vec4(fl, 0.)))).xyz;\n#endif\n vFl = (viewMatrix * modelMatrix * vec4(fl, 0.)).xyz; vRest = position; vFlR = flow.xyz; vFur = flow.w; }`;
 const FPARS = `#include <common>\nvarying vec3 vRest, vFlR, vFl; varying float vFur; uniform vec4 uCoat, uCoat2; float cN;`;
-const LICN = quality === 'low' ? 2 : 4;
+const LICN = LITE ? 2 : 4;
 // uCoat: noise frequency, streak length, amplitude, gloss; uCoat2: detail range, feather density, lacing, barring
 export function coat(name, c, o = {}, d = {}) {
   const m = std(name, { roughness: .82, envMapIntensity: .35, ...o }, 1, { GB_HAIR: '.55', GB_NOSNOW: 1, GB_FUZZ: '.35', ...d }); m.userData.coat = { value: new THREE.Vector4(c[0], .85 / c[0], c[2], c[3]) }; m.userData.coat2 = { value: new THREE.Vector4(...c.slice(4, 8)) };

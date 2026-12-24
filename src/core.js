@@ -2,12 +2,9 @@
 // material, and the HDR post pipeline (SSAO + sun shafts, fog, bloom, tone mapping).
 import * as THREE from 'three';
 
-export const mobile = matchMedia('(hover:none) and (pointer:coarse)').matches;
-export const QS = new URLSearchParams(location.search);
-// integrated or software graphics start one notch down; the adaptive resolution handles the rest
-const gpu = (() => { try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; } catch { return ''; } })();
-export const quality = QS.get('q') || (mobile ? 'low' : /intel|uhd|iris|swiftshader|llvmpipe|basic render|radeon\(tm\) graphics|vega \d+ /i.test(gpu) ? 'med' : 'high');
-export const LN = { high: 26, med: 18, low: 10 }[quality];
+import { QS, quality, LITE, TINY, touch, LAMPS } from './device.js';
+export { QS, quality, LITE, TINY }; export const mobile = touch;
+export const LN = LAMPS;
 const v4s = () => Array.from({ length: LN }, () => new THREE.Vector4());
 export const GRID = { cs: 0.2, x0: -13, z0: -21, nx: 130, nz: 210 };
 // the farmhouse has its own bounce-light grid, in its own turned frame
@@ -48,7 +45,8 @@ uniform vec3 uSkyTop, uSkyHor, uGlow, uSunDir, uSunCol, uCloudCol; uniform float
 vec3 skyBase(vec3 d){ float h = max(d.y, 0.); vec3 c = mix(uSkyHor, uSkyTop, 1. - exp(-h * 3.4)); float s = max(dot(d, uSunDir), 0.); return c + uGlow * (pow(s, 5.) * .30 + pow(s, 40.) * .45) * exp(-h * 1.2); }
 `;
 // inside the farmhouse? q is in the house's own frame
-export const HSIN = /* glsl */`bool hsIn(vec3 q){ return q.y > .3 && ((abs(q.x) < 6.41 && q.z > -4.41 && q.z < (q.x > -5.70 && q.x < -.70 ? 4.89 : 4.41) && q.y < 7.02) || (q.x >= 6.41 && q.x < 11.25 && q.z > -3.95 && q.z < 1.95 && q.y < 3.78)); }`;
+export const HSIN = /* glsl */`bool hsIn(vec3 q){ return q.y > .3 && ((abs(q.x) < 6.41 && q.z > -4.41 && q.z < (q.x > -5.70 && q.x < -.70 ? 4.89 : 4.41) && q.y < 7.02) || (q.x >= 6.41 && q.x < 11.25 && q.z > -3.95 && q.z < 1.95 && q.y < 3.78)); }
+bool pvIn(vec3 q){ return q.x > 5.7 && q.x < 12.7 && q.z > -10.75 && q.z < -4.0 && q.y > .3 && q.y < 4.99 - abs(q.z + 7.6) * .5454; }`;
 const C = THREE.ShaderChunk;
 C.lights_pars_begin = /* glsl */`
 #define GB_LN ${LN}
@@ -164,7 +162,7 @@ C.roughnessmap_fragment = C.roughnessmap_fragment.replace('texelRoughness.g', 't
 C.normal_fragment_maps += `\n#ifdef GB_CARD\n normal *= faceDirection; nonPerturbedNormal *= faceDirection;\n#endif\n`;
 C.emissivemap_fragment += /* glsl */`
 #if defined( STANDARD ) && !defined( GB_NOSNOW )
-if (uSnow > .001) { vec3 sW = cameraPosition + (vec4(-vViewPosition, 0.) * viewMatrix).xyz; float sH = hsIn((uHI * vec4(sW, 1.)).xyz) ? 0. : 1.; vec3 sN = inverseTransformDirection(normal, viewMatrix); vec3 sG = inverseTransformDirection(nonPerturbedNormal, viewMatrix);
+if (uSnow > .001) { vec3 sW = cameraPosition + (vec4(-vViewPosition, 0.) * viewMatrix).xyz; vec3 sQ = (uHI * vec4(sW, 1.)).xyz; float sH = hsIn(sQ) || pvIn(sQ) ? 0. : 1.; vec3 sN = inverseTransformDirection(normal, viewMatrix); vec3 sG = inverseTransformDirection(nonPerturbedNormal, viewMatrix);
   float sn = xgF2(sW.xz * 3.1 + sW.y * 1.7), sm = smoothstep(.42, .72, mix(sG.y, sN.y, .35) + (sn - .45) * .55) * (1. - max(brIn(sW - vec3(0., .02, 0.)), step(abs(sW.x), 2.3) * step(abs(sW.z), 15.2) * step(sW.y, 4.2)));
   #ifdef GB_CARD
   sm = smoothstep(.70, .92, mix(sG.y, sN.y, .3) + (sn - .45) * 1.1) * .86 * (1. - max(brIn(sW - vec3(0., .02, 0.)), step(abs(sW.x), 2.3) * step(abs(sW.z), 15.26) * step(sW.y, 4.2)));
@@ -260,7 +258,7 @@ export class LightRig {
 /* two sun cascades: a crisp one that follows the walker and a wide one refreshed on demand */
 export class Sun {
   constructor(scene, near, far) {
-    this.half = [quality === 'low' ? 15 : 19, 120]; this.last = new THREE.Vector3(1e9, 0, 0); this.farDirty = true; this.fr = 0;
+    this.half = [LITE ? 15 : 19, 120]; this.last = new THREE.Vector3(1e9, 0, 0); this.farDirty = true; this.fr = 0;
     this.l = [near, far].map((n, i) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.castShadow = true; l.shadow.mapSize.set(n, n); const c = l.shadow.camera, h = this.half[i]; c.left = c.bottom = -h; c.right = c.top = h; c.near = 1; c.far = i ? 420 : 130; l.shadow.bias = i ? -.0012 : -.0004; l.shadow.normalBias = i ? .22 : .035; l.shadow.radius = i ? 1.2 : 1.7; l.shadow.autoUpdate = false; scene.add(l, l.target); return l; });
     this.dir = new THREE.Vector3(0, 1, 0);
   }

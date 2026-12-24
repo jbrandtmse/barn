@@ -2,12 +2,13 @@
 import * as THREE from 'three';
 import { G, V, rnd, pick, reseed, quiet, MAT } from './kit.js';
 import { dressHouse } from './home.js';
+import { dressOutdoors } from './outdoors.js';
 import { std, ctex } from './materials.js';
 import { cards, card, toGeo, basis, fir, terrain, laneD, pondD, GARDEN, CORRAL, FARM } from './land.js';
 import { AX, BAY, FL, LOFT, STAIR } from './barn.js';
-import { BARN, quality, U } from './core.js';
+import { BARN, quality, U, LITE } from './core.js';
 import * as P from './props.js';
-const PI = Math.PI, B = BARN, low = quality === 'low', RED = 0x9c1016, CRE = 0xf3e7c6, up = V(0, 1, 0), dq = low ? .5 : 1;
+const PI = Math.PI, B = BARN, low = LITE, RED = 0x9c1016, CRE = 0xf3e7c6, up = V(0, 1, 0), dq = low ? .5 : 1;
 
 /* ---------------------------------------------------------------- parts */
 const shade = (t = [1, 1, 1], a = .5) => { let i = 0, q = 1; return () => { const j = i++ % 4; if (!j) q = rnd(.72, 1.12); const s = q * (j < 2 ? a : 1); return [t[0] * s, t[1] * s, t[2] * s]; }; };
@@ -119,7 +120,7 @@ export function buildDecor(W) {
   sideWins((i) => { k.box(1.25, .18, .2, 'timber', 0, -.72, .16, { c: 0x6a4a2c }); for (let j = 0; j < 4; j++) k.at(-.45 + j * .3, -.63, .17, 0, () => j % 2 ? pumpkin(k, .09, pick(PK)) : k.at(0, -.18, 0, 0, () => F.mum(k, [0xc8481c, 0xe0a020][i % 2]), .72)); }); heap(-2.0, 5.1, 3, .15, .7); heap(2.0, 8.7, 3, .15, .7); heap(2.02, -6.4, 4, .2, .7); for (const [x, y, z, r] of W.crops) if (r < 2 && rnd() < .5) k.at(x, y, z, rnd(6), () => pumpkin(k, rnd(.16, .34), pick(PK))); else if (r > 2) k.at(x, y, z, rnd(6), () => { for (let i = 0; i < 9; i++) petals(k, 1, .26, .35 + i * .1, 0x6a9a7a, { a: i * 2.4, w: 1.9 }); });
   for (let c = 0; c < 5; c++) { const [x, z] = [[-17.5, 27.5], [-21.5, 30], [12.8, 27.2], [19, 22.6], [-34, -4]][c], L = []; for (let i = 0; i < 260 * dq; i++) { const a = rnd(6.28), q = Math.sqrt(rnd()) * rnd(1, 1.6), px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q; L.push([V(px, ty(px, pz) + .3 * Math.max(0, 1 - q * q / 1.6) * rnd() + .02, pz), V(rnd(-1, 1), rnd(-.1, .3), rnd(-1, 1)).normalize(), V(rnd(-.3, .3), 1, rnd(-.3, .3)).normalize(), .26, .26]); } sprigs(k, L, 'leaf', [.72, .26 + c * .05, .05]); }
 
-  quiet(() => dressHouse(W, { garland, wreath, bow, xmasTree, sprigs, gift, poinsettia, stocking, F, pumpkin, pennants, spray, bulb, moving }));
+  quiet(() => dressHouse(W, { garland, wreath, bow, xmasTree, sprigs, gift, poinsettia, stocking, F, pumpkin, pennants, spray, bulb, moving })); quiet(() => dressOutdoors(W, { garland, wreath, bow, xmasTree, sprigs, poinsettia, F, pumpkin, pennants, bulb, moving, cornStalks }));
   W.looks.push((s, t) => { for (const n of ['winter', 'spring', 'summer', 'fall']) { const g = W.kit.groups?.[n]; if (g) g.visible = n === s; } for (const q of moving) q.visible = q.userData.s === s; for (const c of W.dyn) c.off = c.season !== s; const n = W.night; MAT.lumin.emissiveIntensity = n ? 2.2 : .12; MAT.poolglow.opacity = n ? .5 : .06; U.uTw.value[0] = n ? 1 : t === 'gold' ? .75 : .5; });
 }
 const petalsX = (k, c) => { petals(k, 6, .05, .2, c, { w: 1.2 }); k.sph(.010, 'matte', 0, .008, 0, { c: 0xe0a820, seg: 6 }); };

@@ -1,6 +1,7 @@
 // Procedural textures (GPU-baked or stroke-painted) and the shared material library.
 import * as THREE from 'three';
-import { patch, U, quality } from './core.js';
+import { patch, U, quality, LITE } from './core.js';
+import { BAKE, CANVAS } from './device.js';
 
 const LIB = /* glsl */`
 precision highp float; varying vec2 v;
@@ -64,7 +65,7 @@ const R = {
 };
 
 export const TEX = {}, MAT = {};
-const N = quality === 'low' ? 512 : 1024; let RD, qsc, qcam, qm;
+const N = BAKE; let RD, qsc, qcam, qm;
 const VSH = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const target = (n, srgb, h = n) => new THREE.WebGLRenderTarget(n, h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.min(8, RD.capabilities.getMaxAnisotropy()), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace });
 const blit = (rt, fs, uniforms = {}) => { qm.material = new THREE.ShaderMaterial({ depthTest: false, vertexShader: VSH, fragmentShader: fs, uniforms }); RD.setRenderTarget(rt); RD.render(qsc, qcam); qm.material.dispose(); return rt.texture; };
@@ -75,13 +76,14 @@ export function bakeAll(renderer) {
 }
 /* stroke-painted textures: colour + height canvases, normals derived on the GPU */
 let sd = 5; const rr = (a = 1, b) => { sd = (sd * 16807) % 2147483647; const r = (sd - 1) / 2147483646; return b === undefined ? r * a : a + r * (b - a); };
+const free = (t, ...cs) => { t.onUpdate = () => { t.onUpdate = null; for (const c of cs) c.width = c.height = 0; }; return t; }; // the painted canvas is not needed once the picture is on the graphics chip
 const cv = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function strokes(name, bg, count, fn, k = 1) {
   const n = N, a = cv(n), b = cv(n), g = a.getContext('2d'), h = b.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, n, n); h.fillStyle = '#000'; h.fillRect(0, 0, n, n); g.lineCap = h.lineCap = 'round'; const s = n / 1024;
   for (let i = 0; i < count; i++) { const o = fn(i / count), z = 40 + 215 * (i / count); for (const dx of [0, n]) for (const dy of [0, n]) { const x = o.x * n - dx * (o.x > .5 ? 1 : -1), y = o.y * n - dy * (o.y > .5 ? 1 : -1), ex = Math.cos(o.a) * o.l * s, ey = Math.sin(o.a) * o.l * s; if ((dx || dy) && (x + Math.abs(ex) < -40 || x - Math.abs(ex) > n + 40 || y + Math.abs(ey) < -40 || y - Math.abs(ey) > n + 40)) continue; for (const [q, col] of [[g, o.c], [h, `rgb(${z | 0},${z | 0},${z | 0})`]]) { q.strokeStyle = col; q.lineWidth = o.w * s; q.beginPath(); q.moveTo(x - ex, y - ey); q.quadraticCurveTo(x + (o.bx || 0) * s, y + (o.by || 0) * s, x + ex, y + ey); q.stroke(); } } }
   const tc = new THREE.CanvasTexture(a), th = new THREE.CanvasTexture(b); tc.colorSpace = THREE.SRGBColorSpace; for (const t of [tc, th]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
   const nt = blit(target(N, false), `varying vec2 v; uniform sampler2D t; void main(){ float e = 1. / ${N}.; float a = texture2D(t, v - vec2(e, 0.)).r, b = texture2D(t, v + vec2(e, 0.)).r, c = texture2D(t, v - vec2(0., e)).r, d = texture2D(t, v + vec2(0., e)).r; gl_FragColor = vec4(normalize(vec3((a - b) * ${k.toFixed(2)}, (c - d) * ${k.toFixed(2)}, 1.)) * .5 + .5, 1.); }`, { t: { value: th } });
-  TEX[name] = [tc, nt]; th.dispose();
+  TEX[name] = [free(tc, a), nt]; th.dispose(); b.width = b.height = 0;
 }
 const hsl = (h, s, l, a = 1) => `hsla(${h},${s}%,${l}%,${a})`;
 function painted() {
@@ -90,7 +92,7 @@ function painted() {
   strokes('grass', '#26330f', 9500, k => ({ x: rr(), y: rr(), a: rr(6.28), l: rr(8, 34), w: rr(1.6, 4.2), bx: rr(-9, 9), by: rr(-9, 9), c: hsl(rr(72, 100) - (rr() < .08 ? 26 : 0), rr(34, 58), rr(17, 40) - (1 - k) * 12) }), 1.2);
   strokes('needlebed', '#2a2118', 6500, k => ({ x: rr(), y: rr(), a: rr(6.28), l: rr(8, 22), w: rr(1.3, 2.4), c: hsl(rr(20, 40), rr(26, 46), rr(16, 40)) }), 1.2);
   // --- alpha cards
-  const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = THREE.RepeatWrapping; return t; };
+  const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = THREE.RepeatWrapping; return free(t, c); };
   { // pine sprig: twig along +v from the bottom, needles fanning out
     const n = 512, c = cv(n), g = c.getContext('2d'); g.lineCap = 'round'; const twig = (x0, y0, a, L, w) => { const N2 = Math.floor(L / 3.1); const pt = t => [x0 + Math.cos(a) * L * t, y0 + Math.sin(a) * L * t];
       for (let pass = 0; pass < 2; pass++) { if (pass) { g.strokeStyle = '#4a3320'; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(...pt(.94)); g.stroke(); }
@@ -106,7 +108,7 @@ function painted() {
     const c = cv(256, 1024), g = c.getContext('2d'); for (let i = 0; i < 240; i++) { const x = rr(6, 250), w = rr(1.2, 3.2), l = rr(520, 1015), b = rr(120, 255) | 0; const gr = g.createLinearGradient(0, 0, 0, l); gr.addColorStop(0, `rgba(${b},${b},${b},1)`); gr.addColorStop(.78, `rgba(${b},${b},${b},.95)`); gr.addColorStop(1, `rgba(${b},${b},${b},0)`); g.strokeStyle = gr; g.lineWidth = w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + rr(-7, 7), l * .3, x + rr(-12, 12), l * .6, x + rr(-16, 16), l); g.stroke(); } TEX.hair = tex(c); TEX.hair.colorSpace = THREE.NoColorSpace; }
   { const c = cv(256), g = c.getContext('2d'); for (let i = 0; i < 26; i++) { const x = rr(40, 216), h = rr(90, 245), b = rr(-60, 60); const gr = g.createLinearGradient(0, 256, 0, 256 - h); gr.addColorStop(0, hsl(70, 10, rr(34, 50))); gr.addColorStop(1, hsl(62, 14, rr(66, 92))); g.fillStyle = gr; g.beginPath(); g.moveTo(x - 5, 256); g.quadraticCurveTo(x - 3 + b * .3, 256 - h * .6, x + b, 256 - h); g.quadraticCurveTo(x + 4 + b * .3, 256 - h * .5, x + 5, 256); g.fill(); } TEX.tuft = tex(c); }
 }
-export function ctex(w, h, draw, rep = true) { const c = cv(w, h), g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.userData = { g, c }; return t; }
+export function ctex(w, h, draw, rep = true) { const q = Math.min(1, Math.sqrt(CANVAS / (w * h))), c = cv(Math.round(w * q), Math.round(h * q)), g = c.getContext('2d'); if (q < 1) g.scale(c.width / w, c.height / h); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return free(t, c); }
 export function std(n, o = {}, tile = 1, d) { const { ns = 1, phys, ...p } = o; const m = new (phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ vertexColors: true, ...p }); if (p.normalMap) m.normalScale.set(ns, ns); m.name = n; m.userData.tile = tile; if (d) m.defines = { ...m.defines, ...d }; MAT[n] = m; return m; }
 const T = (n, o) => ({ map: TEX[n][0], normalMap: TEX[n][1], roughnessMap: TEX[n][0], roughness: 1, ...o });
 export const WINDV = `vec2 windAt(vec3 w){ float t = uTime; return vec2(sin(t * 1.1 + w.x * .35 + w.z * .21) + .5 * sin(t * 2.7 + w.x * .9), cos(t * .9 + w.z * .4) + .5 * sin(t * 3.1 + w.z * .8)) * uWind; }`;

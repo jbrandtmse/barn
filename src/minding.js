@@ -4,10 +4,10 @@ import { Beast, poseQuad, poseBird, flightWings, bump } from './beasts.js';
 import { CAST } from './herd.js';
 import { AX, BAY, FL, LOFT, STAIR } from './barn.js';
 import { CORRAL, POND, pondD, terrain, FARM } from './land.js';
-import { quality } from './core.js';
+import { quality, LITE } from './core.js';
 import { V, G, pick } from './kit.js';
 import { saddle } from './props.js';
-const R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => { while (a > Math.PI) a -= 6.283185; while (a < -Math.PI) a += 6.283185; return a; }, cl = (v, a, b) => Math.max(a, Math.min(b, v)), PI = Math.PI, low = quality === 'low';
+const R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => { while (a > Math.PI) a -= 6.283185; while (a < -Math.PI) a += 6.283185; return a; }, cl = (v, a, b) => Math.max(a, Math.min(b, v)), PI = Math.PI, low = LITE;
 export const BIO = {
   clover: ['Clover', 'Bay Quarter Horse mare, 14 years old', 'She knows which pocket the carrots are in. Pretend otherwise and she will check them all.'], juniper: ['Juniper', 'Dapple gray Connemara cross, 9', 'Her dapples get lighter every winter. By twenty she will be white as the pasture.'], rosie: ['Rosie', 'Chestnut Morgan mare, 11', 'Pip’s mother. She counts him every few minutes, just to be sure.'], pip: ['Pip', 'Chestnut colt, born this spring', 'All legs and opinions. Has recently discovered that buckets tip over.'], duke: ['Duke', 'Friesian gelding, 12', 'Fifteen hundred pounds and scared of plastic bags. The gentlest horse in the barn.'], honey: ['Honey', 'Palomino Quarter Horse mare, 7', 'Won three of those ribbons in the tack room. Would trade them all for an apple.'],
   scout: ['Scout', 'Paint gelding, 10', 'Saddled and ready to go. He likes a walk down the lane and loves a canter.'], sage: ['Sage', 'Buckskin Mustang mare, 8', 'Adopted off the range in Wyoming. She picked this farm as much as it picked her.'], maple: ['Maple', 'Liver chestnut Haflinger cross, 16', 'Retired from the sleigh, but still pricks her ears when she hears bells.'], otis: ['Otis', 'Standard donkey, 22', 'Guards the goats, the sheep and his own supper, in reverse order.'],

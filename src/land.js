@@ -1,6 +1,6 @@
 // The lay of the land: terrain, ground shading, sky, weather, trees, grass, water and fences.
 import * as THREE from 'three';
-import { U, patch, NOISE, SKYFN, quality, BARN } from './core.js';
+import { U, patch, NOISE, SKYFN, quality, BARN, LITE } from './core.js';
 import { G, V, rnd, pick, MAT, reseed } from './kit.js';
 import { TEX, std, WINDV } from './materials.js';
 
@@ -12,12 +12,15 @@ const fb = (x, z, o = 4) => { let a = .5, s = 0; for (let i = 0; i < o; i++) { s
 
 export const FARM = { x: -64, z: -76, y: 13 }, POND = { x: -26, z: 17, a: 10.5, b: 7.6, y: -.42 };
 export const pondD = (x, z) => { const dx = (x - POND.x) / POND.a, dz = (z - POND.z) / POND.b, a = Math.atan2(dz, dx); return Math.hypot(dx, dz) - 1 - .07 * Math.sin(a * 3 + 1) - .05 * Math.sin(a * 5 + 2.2); };
+const HY = Math.atan2(64, 76); // the camp fire sits in the farmhouse's own frame at (8.5, 18)
+export const CAMP = { x: FARM.x + 8.5 * Math.cos(HY) + 18 * Math.sin(HY), z: FARM.z - 8.5 * Math.sin(HY) + 18 * Math.cos(HY), y: 12.76 };
 export function terrain(x, z) {
   const r = Math.hypot(x, z); let h = sm(34, 100, r) * ((fb(x * .018 + 3, z * .018) - .47) * 9 + (fb(x * .06, z * .06, 3) - .44) * 1.4);
   const d = Math.hypot(x - FARM.x, (z - FARM.z) * 1.08), top = 1 - sm(17, 66, d); h = h * (1 - top * .9) + FARM.y * top;
   h -= sm(40, 150, x + z * .1) * 8; h -= sm(70, 160, z) * 5;
   h += sm(150, 470, r) * (26 + 92 * Math.pow(fb(x * .0065 + 9, z * .0065 + 2, 5), 1.5) * (.55 + .45 * sm(-300, 200, -z)));
   const p = pondD(x, z); if (p < .5) h = h - 2.2 * (1 - sm(-.62, .34, p));
+  const c = Math.hypot(x - CAMP.x, z - CAMP.z); if (c < 11) h = CAMP.y + (h - CAMP.y) * sm(4.6, 11, c);
   return h;
 }
 export const LANE = [[[1, 78], [0, 50], [0, 26], [0, 16]], [[0, 27], [-6, 21], [-10.5, 13], [-12.6, 0], [-14.5, -16], [-22, -33], [-35, -49], [-45, -57.5], [-51.2, -63.4], [-53.9, -66.8], [-56.9, -70.4]], [[1, 23], [8, 19.5], [13.5, 17]]].map(p => new THREE.CatmullRomCurve3(p.map(q => V(q[0], 0, q[1]))).getPoints(60).map(q => [q.x, q.z]));
@@ -27,12 +30,12 @@ export const CORRAL = { x0: 10.5, x1: 36, z0: -14, z1: 13 }, GARDEN = { x0: -50,
 const MASK = { s: 256, n: 512 };
 
 export function buildLand(W) {
-  const { scene } = W, hi = quality !== 'low';
+  const { scene } = W, hi = !LITE;
   /* masks + height map */
   const n = MASK.n, md = new Uint8Array(n * n * 4), hd = new Uint16Array(n * n * 4), H16 = THREE.DataUtils.toHalfFloat, box = (x, z, B, f) => { const dx = Math.max(B.x0 - x, x - B.x1), dz = Math.max(B.z0 - z, z - B.z1); return 1 - sm(-f, f, Math.max(dx, dz)); };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + .5) / n * MASK.s - MASK.s / 2, z = (j + .5) / n * MASK.s - MASK.s / 2, o = (j * n + i) * 4, d = Math.abs(x) < 90 ? laneD(x, z) : 99, nz = fb(x * .35, z * .35, 3) - .45;
-    md[o] = 255 * (1 - sm(1.35, 2.3, d + nz * 1.2)); let t = box(x, z, { x0: -8.2, x1: 8.4, z0: -16.2, z1: 19 }, 1.6 + nz * 3) * .9; t = Math.max(t, box(x, z, CORRAL, 1) * (.45 + sm(.3, .75, fb(x * .16, z * .16) + .1) * .5), (1 - sm(1.5, 4.5, Math.hypot(x + 18, z + 1))) * .8, (1 - sm(2, 7, Math.hypot(x - 11, z - 16))) * .7, (1 - sm(1.5, 5, Math.hypot(x + 14, z + 18))) * .7); md[o + 1] = 255 * cl(t);
+    md[o] = 255 * (1 - sm(1.35, 2.3, d + nz * 1.2)); let t = box(x, z, { x0: -8.2, x1: 8.4, z0: -16.2, z1: 19 }, 1.6 + nz * 3) * .9; t = Math.max(t, box(x, z, CORRAL, 1) * (.45 + sm(.3, .75, fb(x * .16, z * .16) + .1) * .5), (1 - sm(1.5, 4.5, Math.hypot(x + 18, z + 1))) * .8, (1 - sm(2, 7, Math.hypot(x - 11, z - 16))) * .7, (1 - sm(1.5, 5, Math.hypot(x + 14, z + 18))) * .7); { const dx = x - FARM.x, dz = z - FARM.z, c = Math.cos(HY), s = Math.sin(HY); t = Math.max(t, (1 - sm(1.7, 3.9, Math.hypot(x - CAMP.x, z - CAMP.z) + nz * 1.6)) * .95, (1 - sm(1.1, 1.9, Math.hypot(x - CAMP.x - 4.15 * c + .75 * s, (z - CAMP.z + 4.15 * s + .75 * c)))) * .95, box(dx * c - dz * s, dx * s + dz * c, { x0: 5.6, x1: 14.9, z0: -11.1, z1: -3.4 }, .35), box(dx * c - dz * s, dx * s + dz * c, { x0: 4.3, x1: 6, z0: -9.2, z1: -7.1 }, .4), box(dx * c - dz * s, dx * s + dz * c, { x0: 11.8, x1: 14.2, z0: -4.6, z1: -2.2 }, .4)); } md[o + 1] = 255 * cl(t);
     md[o + 2] = 255 * box(x, z, GARDEN, .4); md[o + 3] = 255 * cl(d / 4); const h = terrain(x, z); hd[o] = H16(h); hd[o + 1] = H16(pondD(x, z)); hd[o + 3] = H16(1);
   }
   const mt = new THREE.DataTexture(md, n, n), ht = new THREE.DataTexture(hd, n, n, THREE.RGBAFormat, THREE.HalfFloatType); for (const t of [mt, ht]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } W.maskAt = (x, z) => { const i = Math.floor((x / MASK.s + .5) * n), j = Math.floor((z / MASK.s + .5) * n); return i < 0 || j < 0 || i >= n || j >= n ? [0, 0, 0, 1] : [0, 1, 2, 3].map(q => md[(j * n + i) * 4 + q] / 255); };
@@ -75,7 +78,7 @@ export function buildLand(W) {
       vertexShader: `attribute vec4 r; uniform float uTime, px, fall, sz, amt, mode; uniform vec3 eye; uniform mat4 uHI; varying float a; varying vec2 q; varying float sp; ${NOISE}
         void main(){ vec3 B = vec3(34., 17., 34.); float t = uTime; vec3 w = position * B; float v = fall * (.7 + r.x * .6); w.y -= t * v; w.x += t * (.35 + r.y * .3) * min(fall, 1.) + sin(t * (.6 + r.z) + r.w * 40.) * .35; w.z += cos(t * (.5 + r.w) + r.x * 40.) * .35;
           vec3 o = eye - B * .5; w = mod(w - o, B) + o; if (mode > 2.5) w.y = eye.y - 1.4 + position.y * 2.6 + sin(t * .7 + r.x * 30.) * .4;
-          float ax = abs(w.x), ro = ax < 4.5 ? mix(11.7, 9.2, ax / 4.5) : mix(9.2, 5.5, (ax - 4.5) / 2.5); bool in_ = ax < 7.35 && abs(w.z) < 15.4 && w.y < ro; { vec3 h = (uHI * vec4(w, 1.)).xyz; in_ = in_ || h.y > -1. && ((abs(h.x) < 6.9 && h.z > -5. && h.z < 5.05 && h.y < 9.) || (h.x > 6. && h.x < 11.7 && h.z > -4.4 && h.z < 2.4 && h.y < 5.4) || (h.x > -2.9 && h.x < 7.1 && h.z > 4. && h.z < 7.7 && h.y < 3.6)); } vec4 mv = viewMatrix * vec4(w, 1.); float d = -mv.z; gl_Position = projectionMatrix * mv; float s = sz * (.55 + r.z * .9); gl_PointSize = clamp(s * px / max(d, .25), 1., 60.);
+          float ax = abs(w.x), ro = ax < 4.5 ? mix(11.7, 9.2, ax / 4.5) : mix(9.2, 5.5, (ax - 4.5) / 2.5); bool in_ = ax < 7.35 && abs(w.z) < 15.4 && w.y < ro; { vec3 h = (uHI * vec4(w, 1.)).xyz; in_ = in_ || h.y > -1. && ((abs(h.x) < 6.9 && h.z > -5. && h.z < 5.05 && h.y < 9.) || (h.x > 6. && h.x < 11.7 && h.z > -4.4 && h.z < 2.4 && h.y < 5.4) || (h.x > -2.9 && h.x < 7.1 && h.z > 4. && h.z < 7.7 && h.y < 3.6) || (h.x > 5.7 && h.x < 12.7 && h.z > -10.8 && h.z < -4.2 && h.y < 5.1 - abs(h.z + 7.6) * .5454)); } vec4 mv = viewMatrix * vec4(w, 1.); float d = -mv.z; gl_Position = projectionMatrix * mv; float s = sz * (.55 + r.z * .9); gl_PointSize = clamp(s * px / max(d, .25), 1., 60.);
           a = (in_ || r.y > amt) ? 0. : smoothstep(17., 9., d) * smoothstep(.25, 1.2, d) * clamp(s * px / max(d, .25) , .35, 1.); if (mode > 2.5) a *= pow(max(0., sin(t * (.8 + r.w) + r.x * 60.)), 6.); if (a <= .001) gl_Position = vec4(2., 2., 2., 1.); q = vec2(cos(t * (1. + r.x * 2.) + r.y * 9.), sin(t * (1. + r.x * 2.) + r.y * 9.)); sp = r.w; }`,
       fragmentShader: `uniform vec3 uSky, uSunCol, uGlow, col; uniform float mode; varying float a; varying vec2 q; varying float sp; void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); if (mode > .5 && mode < 2.5) { p = vec2(p.x * q.x - p.y * q.y, p.x * q.y + p.y * q.x); d = dot(p * vec2(1., 1.9), p * vec2(1., 1.9)); } float k = smoothstep(1., mode > .5 && mode < 2.5 ? .8 : .15, d); if (k * a < .01) discard; vec3 c = mode > 2.5 ? col * (4. * k) : col * mix(1., .6 + sp * .8, step(.5, mode)) * (uSky * 2.2 + uSunCol * .28 + uGlow * .1); gl_FragColor = vec4(c, k * a * .92); }` });
     const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; scene.add(pts); W.fall = pts; W.fallU = m.uniforms; }
@@ -118,7 +121,7 @@ const inst = (g, m, list, cast = true) => { const me = new THREE.InstancedMesh(g
 export { inst };
 
 export function buildTrees(W) {
-  const { scene, kit: k } = W; reseed(41); const hi = quality !== 'low'; W.leafy = new THREE.Group(); scene.add(W.leafy); W.trunks = [];
+  const { scene, kit: k } = W; reseed(41); const hi = !LITE; W.leafy = new THREE.Group(); scene.add(W.leafy); W.trunks = [];
   const barkTree = (o) => { const kk = k.fresh(), leaf = broad(kk, o), bark = kk.bake('bark'); return { bark, leaf }; };
   /* firs around the farm */
   const firs = [fir(9, 2.6, hi ? 1 : .6), fir(7, 2.3, hi ? 1 : .6), fir(11, 2.9, hi ? .95 : .55)], tr = k.fresh(); tr.tube([V(0, -.3, 0), V(0, 8, 0)], .16, 'bark', { rad: 8, seg: 4, taper: t => 1 - t * .85, cap: false }); const trunk = tr.bake('bark');
@@ -133,7 +136,7 @@ export function buildTrees(W) {
   scene.add(inst(ap.bark, MAT.bark, al)); W.leafy.add(inst(ap.leaf, om, al)); W.apples = al;
   { const p = []; for (const [x, y, z, s] of al) for (let i = 0; i < 16; i++) { const a = rnd(6.28), r = rnd(.6, 1.7) * s; p.push([x + Math.cos(a) * r, y + rnd(1.7, 3.5) * s, z + Math.sin(a) * r, rnd(.8, 1.15), 0]); } const g = new THREE.SphereGeometry(.045, 8, 6), n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set([.55, .03, .025], i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); W.fruit = inst(g, MAT.gloss, p, false); scene.add(W.fruit); }
   /* far woods: impostors photographed from the real models */
-  const shot = (add, w, h, sn) => { const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-w / 2 + 300, w / 2 + 300, h, 0, -20, 20), rt = new THREE.WebGLRenderTarget(256, 512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, colorSpace: THREE.NoColorSpace, samples: 4 }); s.add(new THREE.AmbientLight(0xffffff, 3.1)); add(s); const snow = U.uSnow.value, on = U.uGIon.value, amb = U.uAmb.value.clone(); U.uSnow.value = sn; U.uGIon.value = 0; U.uAmb.value.setRGB(.95, .95, .95); W.renderer.setRenderTarget(rt); W.renderer.setClearColor(0, 0); W.renderer.clear(); W.renderer.render(s, cam); W.renderer.setRenderTarget(null); U.uSnow.value = snow; U.uGIon.value = on; U.uAmb.value.copy(amb); return rt.texture; };
+  const shot = (add, w, h, sn) => { const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-w / 2 + 300, w / 2 + 300, h, 0, -20, 20), rt = new THREE.WebGLRenderTarget(256, 512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, colorSpace: THREE.NoColorSpace, samples: 4 }); s.add(new THREE.AmbientLight(0xffffff, 3.1)); add(s); const snow = U.uSnow.value, on = U.uGIon.value, amb = U.uAmb.value.clone(); U.uSnow.value = sn; U.uGIon.value = 0; U.uAmb.value.setRGB(.95, .95, .95); W.renderer.setRenderTarget(rt); W.renderer.setClearColor(0, 0); W.renderer.clear(); W.renderer.render(s, cam); W.renderer.setRenderTarget(null); { const gl = W.renderer.getContext(), q = W.renderer.properties.get(rt); for (const b of [q.__webglColorRenderbuffer, q.__webglDepthRenderbuffer, q.__webglDepthbuffer].flat()) if (b) gl.deleteRenderbuffer(b); } /* the working buffers of a one-off picture */ U.uSnow.value = snow; U.uGIon.value = on; U.uAmb.value.copy(amb); return rt.texture; };
   const P1 = [[300, 0, 0, 1, 0]], tex = [0, 1].map(s => shot(q => { q.add(inst(firs[0], MAT.trees, P1, false), inst(trunk, MAT.bark, P1, false)); }, 6, 9.8, s)), tb = [0, 1].map(s => shot(q => q.add(inst(oaks[1].bark, MAT.bark, P1, false)), 9, 10, s)), tl = shot(q => q.add(inst(oaks[1].bark, MAT.bark, P1, false), inst(oaks[1].leaf, MAT.leaf, P1, false)), 9, 10, 0);
   const X = w => { const B = cards(); for (let i = 0; i < 2; i++) card(B, basis(V(0, 0, 0), V(0, 1, 0), V(Math.cos(i * 1.57), 0, Math.sin(i * 1.57))), w, 1, V(0, .85, .3).normalize(), [1, 1, 1]); return toGeo(B); };
   const imp = (n, t, o = {}) => { const m = std(n, { map: t, alphaTest: .4, side: THREE.DoubleSide, roughness: 1, ...o }, 1, { GB_NOSNOW: 1, GB_CARD: 1 }); m.map.colorSpace = THREE.NoColorSpace; patch(m, s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'vec4 sampledDiffuseColor = texture2D(map, vMapUv); sampledDiffuseColor.rgb /= max(sampledDiffuseColor.a, .05); { float gq = dot(sampledDiffuseColor.rgb, vec3(.3, .59, .11)); sampledDiffuseColor.rgb = mix(vec3(gq), sampledDiffuseColor.rgb, .72) * mix(.62, .95, smoothstep(.25, .6, gq)); } diffuseColor *= sampledDiffuseColor;'); }); return m; };

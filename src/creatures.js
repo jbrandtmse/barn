@@ -1,8 +1,8 @@
 // Anatomy tables. Every animal faces +z, stands on y = 0, metres. "*" bones are mirrored L/R.
 import * as THREE from 'three';
 import { Sculpt } from './sdf.js';
-import { quality } from './core.js';
-const HQ = quality === 'low' ? 1.7 : quality === 'med' ? 1.25 : 1;
+import { quality, LITE } from './core.js';
+const HQ = LITE ? 1.7 : quality === 'med' ? 1.25 : 1;
 const add = (p, d, t, f = [0, 0, 0], u = 0) => [p[0] + d[0] * t + f[0] * u, p[1] + d[1] * t + f[1] * u, p[2] + d[2] * t + f[2] * u], X = (p, x) => [x, p[1], p[2]];
 const mk = (unit, dk) => { const S = new Sculpt(); S.unit = unit; S.dk = dk; S.q = (bone, tag, a, b, r1, r2, o = {}) => S.pair((s, n) => S.cone(bone.replace('*', n), tag, [a[0] * s, a[1], a[2]], [b[0] * s, b[1], b[2]], r1, r2, o)); S.qe = (bone, tag, c, r, o = {}) => S.pair((s, n) => S.ell(bone.replace('*', n), tag, [c[0] * s, c[1], c[2]], r, { ...o, ry: (o.ry || 0) * s, rz: (o.rz || 0) * s })); return S; };
 const spine = (S, hip, chest, n1, n2, head, jaw, ear, tail) => { S.bone('root', null, ...hip).bone('chest', 'root', ...chest).bone('n1', 'chest', ...n1).bone('n2', 'n1', ...n2).bone('head', 'n2', ...head).bone('jaw', 'head', ...jaw); S.pair((s, n) => S.bone('ear' + n, 'head', ear[0] * s, ear[1], ear[2])); tail.forEach((t, i) => S.bone('t' + i, i ? 't' + (i - 1) : 'root', ...t)); };

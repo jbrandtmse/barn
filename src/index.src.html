@@ -2,11 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Whinny Hollow Farm</title>
+<title>Little Texas Ranch</title>
 <meta name="claude:search" content="Walk-through 3D country barn: a big red barn with horses, cows, pigs, sheep, goats, a llama, an emu, chickens, ducks, barn cats, a mouse in the hayloft and a swooping owl. Four seasons, day to night, snow, holiday wreaths and lights, a farmhouse on the hill, a pond with koi, a windmill and soft bluegrass music.">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1f3527">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Texas Ranch">
 <style>
 :root{--green:#1f3527;--deep:#14231a;--cream:#f3e7c6;--red:#9c2a22;--gold:#d9b25f;--slab:"Rockwell","Rockwell Nova","Roboto Slab","Clarendon","Bookman Old Style",Georgia,serif;--text:"Avenir Next","Seravek","Gill Sans","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -16,7 +20,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none;user-select:n
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .fade{transition:opacity .5s}
 #load,#err{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--deep);z-index:30;padding:24px;text-align:center;transition:opacity .8s}
-#err{display:none;z-index:40}
+#err{display:none;z-index:40;flex-direction:column}
+#again{all:unset;cursor:pointer;background:var(--red);color:var(--cream);font:700 19px/1.1 var(--slab);padding:15px 28px;margin-top:20px}
 #load b{font:700 clamp(30px,6vw,54px)/1 var(--slab);letter-spacing:.01em}
 #bar{width:min(300px,70vw);height:8px;border:1px solid var(--gold);padding:1px}
 #bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
@@ -40,24 +45,34 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #help{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));background:rgba(20,35,26,.88);padding:14px 18px;font-size:15px;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 0 1px rgba(217,178,95,.45)}
 #help table{border-spacing:0}#help td{padding:2px 14px 2px 0;vertical-align:top}#help td:first-child{font-weight:700;color:var(--gold);white-space:nowrap}
 #pad,#use{display:none}
-@media (hover:none) and (pointer:coarse){
- #help{display:none}#prompt{bottom:auto;top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 186px);font-size:16px}#prompt kbd{display:none}#prompt{padding:10px 16px}
- #pad{display:grid;grid-template:repeat(2,68px)/repeat(3,68px);gap:7px;position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));pointer-events:auto}
- #pad button,#use{border:0;background:rgba(20,35,26,.66);color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(243,231,198,.5);display:grid;place-items:center}
- #pad button svg{width:28px;height:28px}#pad button:active,#use:active{background:var(--red)}
- #pad .u{grid-area:1/2}#pad .l{grid-area:2/1}#pad .d{grid-area:2/2}#pad .r{grid-area:2/3}
- #use{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;pointer-events:auto;font:700 19px/1.1 var(--slab);background:rgba(156,42,34,.84)}
- #tools button span{display:none}#tools button{width:44px;height:44px;padding:0;justify-content:center}#shoes{height:44px;padding:0 10px}#tools{max-width:none;flex-wrap:nowrap}
+.tch{display:none}.touch .tch{display:inline}.touch .keys,.touch #help,.touch #prompt kbd{display:none}
+.touch,.touch body{position:fixed;inset:0;width:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+.touch{--b:68px;--u:112px;--pb:max(20px,env(safe-area-inset-bottom))}
+.touch #prompt{bottom:calc(var(--pb) + var(--b)*2 + 34px);font-size:16px;padding:10px 16px}
+.touch #pad{display:grid;grid-template:repeat(2,var(--b))/repeat(3,var(--b));gap:7px;position:absolute;left:max(14px,env(safe-area-inset-left));bottom:var(--pb);pointer-events:auto}
+.touch #pad button,.touch #use{border:0;background:rgba(20,35,26,.66);color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(243,231,198,.5);display:grid;place-items:center}
+.touch #pad button svg{width:28px;height:28px}.touch #pad button:active,.touch #use:active{background:var(--red)}
+.touch #pad .u{grid-area:1/2}.touch #pad .l{grid-area:2/1}.touch #pad .d{grid-area:2/2}.touch #pad .r{grid-area:2/3}
+.touch #use{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(var(--pb) + 6px);width:var(--u);height:var(--u);border-radius:50%;pointer-events:auto;font:700 19px/1.1 var(--slab);background:rgba(156,42,34,.84)}
+.touch #tools button span{display:none}.touch #tools button{width:44px;height:44px;padding:0;justify-content:center}.touch #shoes{height:44px;padding:0 10px}.touch #tools{max-width:none;flex-wrap:nowrap}
+.touch:not(.on) #pad,.touch:not(.on) #use{visibility:hidden}
+@media (orientation:portrait){
+ .touch #place{top:calc(max(14px,env(safe-area-inset-top)) + 56px)}.touch #card{top:calc(max(14px,env(safe-area-inset-top)) + 100px)}
 }
-@media (hover:none) and (pointer:coarse) and (orientation:portrait){
- #place{top:calc(max(14px,env(safe-area-inset-top)) + 56px)}#card{top:calc(max(14px,env(safe-area-inset-top)) + 100px)}
+@media (orientation:landscape) and (max-height:520px){ /* a phone on its side: the prompt sits between the two hands */
+ .touch{--b:62px;--u:104px;--pb:max(14px,env(safe-area-inset-bottom));--mid:calc(100vw - max(14px,env(safe-area-inset-left)) - max(18px,env(safe-area-inset-right)) - 344px)}
+ .touch #prompt,.touch #card{left:calc(50% + 47px + (max(14px,env(safe-area-inset-left)) - max(18px,env(safe-area-inset-right)))/2)}
+ .touch #prompt{bottom:var(--pb);max-width:var(--mid)}
+ .touch #card{top:auto;bottom:calc(var(--pb) + 58px);width:min(430px,var(--mid));padding:11px 16px 12px;font-size:14.5px;line-height:1.35}.touch #card b{font-size:19px}.touch #card em{margin-bottom:3px}
+ .touch #title h1{font-size:44px}.touch #title p{max-width:560px;font-size:15px}
 }
+@media (min-width:700px) and (min-height:700px){.touch{--b:84px;--u:136px}.touch #prompt{font-size:19px}.touch #use{font-size:22px}}
 @media (max-width:760px) and (hover:hover){#tools button span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="Three dimensional farm. Use the arrow keys to walk and the space bar to interact."></canvas>
+<canvas id="c" tabindex="0" aria-label="Three dimensional farm. Use the arrow keys or the buttons on screen to walk, and the space bar or the red button to interact."></canvas>
 <div id="hud">
  <div id="place" aria-live="polite"></div>
  <div id="tools">
@@ -72,8 +87,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  <div id="pad"><button class="u" data-k="ArrowUp" aria-label="Walk forward"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l9 15H3z"/></svg></button><button class="l" data-k="ArrowLeft" aria-label="Turn left"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 12l15-9v18z"/></svg></button><button class="d" data-k="ArrowDown" aria-label="Walk back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20L3 5h18z"/></svg></button><button class="r" data-k="ArrowRight" aria-label="Turn right"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12L5 3v18z"/></svg></button></div>
  <button id="use" aria-label="Interact">Say hi</button>
 </div>
-<div id="title"><h1>Whinny Hollow</h1><p>A big red barn with every stall full. Walk in, say hello to the horses, climb to the hayloft and see who lives there.</p><button id="go">Walk on in</button></div>
-<div id="load"><b>Whinny Hollow</b><div id="bar"><i></i></div><div id="lt">Hitching up</div></div>
+<div id="title"><h1>Little Texas Ranch</h1><p>A big red barn with every stall full. Walk in, say hello to the horses, climb to the hayloft and see who lives there.<span class="tch"> The arrow buttons walk and turn, dragging looks around, and the big red button pets, rings, opens and plays.</span></p><button id="go">Walk on in</button></div>
+<div id="load"><b>Little Texas Ranch</b><div id="bar"><i></i></div><div id="lt">Hitching up</div></div>
 <div id="err"></div>
 <script>/*APP*/</script>
 </body>

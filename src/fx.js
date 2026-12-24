@@ -1,15 +1,15 @@
 // Things that move by themselves: smoke, breath, fish, footprints, dust, windmill, weather vane, swing, and one visitor after dark.
 import * as THREE from 'three';
-import { U, NOISE, patch, quality } from './core.js';
+import { U, NOISE, patch, quality, LITE } from './core.js';
 import { G, V, MAT } from './kit.js';
 import { ctex, std } from './materials.js';
 import { POND, pondD, terrain } from './land.js';
 const R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), PI = Math.PI, wrap = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
 
 export async function buildFx(W) {
-  const { scene, kit: k } = W, low = quality === 'low', C = new THREE.Color();
+  const { scene, kit: k } = W, low = LITE, C = new THREE.Color();
   /* ---- one particle pool for smoke, breath, straw, sparks, water ---- */
-  const N = low ? 260 : 520, P = new Float32Array(N * 3), D = new Float32Array(N * 4), K = new Float32Array(N * 3), S = Array.from({ length: N }, () => ({ t: 9, l: 1 })), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('d', new THREE.BufferAttribute(D, 4)); g.setAttribute('k', new THREE.BufferAttribute(K, 3)); let ni = 0; const px = { value: 600 }; W.onSize = v => { px.value = v; };
+  const N = low ? 260 : 520, P = new Float32Array(N * 3), D = new Float32Array(N * 4), K = new Float32Array(N * 3), S = Array.from({ length: N }, () => ({ t: 9, l: 1 })), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('d', new THREE.BufferAttribute(D, 4)); g.setAttribute('k', new THREE.BufferAttribute(K, 3)); for (const a of Object.values(g.attributes)) a.setUsage(THREE.DynamicDrawUsage); let ni = 0; const px = { value: 600 }; W.onSize = v => { px.value = v; };
   const pm = new THREE.ShaderMaterial({ uniforms: { uSky: U.uSky, uSunCol: U.uSunCol, uFogD: U.uFogD, px }, transparent: true, depthWrite: false, vertexShader: 'attribute vec4 d; attribute vec3 k; uniform float px; varying vec4 vd; varying vec3 vk; void main(){ vec4 m = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = d.y > 0. ? clamp(d.x * px / max(.2, -m.z), 1., 220.) : 0.; vd = d; vk = k; if (d.y <= 0.) gl_Position = vec4(2., 2., 2., 1.); }',
     fragmentShader: 'uniform vec3 uSky, uSunCol; varying vec4 vd; varying vec3 vk; void main(){ vec2 p = gl_PointCoord * 2. - 1.; float c = cos(vd.w), s = sin(vd.w); p = mat2(c, -s, s, c) * p; float r = dot(p, p), a; vec3 col = vk; if (vd.z < .5) { float w = .75 + .25 * sin(p.x * 5. + vd.w * 3.) * sin(p.y * 4. - vd.w * 2.); a = pow(max(0., 1. - r), 1.6) * w; col *= uSky * 1.5 + uSunCol * .30 + .02; } else if (vd.z < 1.5) { a = step(abs(p.x), .9) * step(abs(p.y), .16); col *= uSky * .9 + uSunCol * .25 + .10; } else if (vd.z < 2.5) { a = smoothstep(1., .1, r); col *= 6. * a; } else { a = smoothstep(1., .5, r); col *= uSky * 1.4 + uSunCol * .3 + .06; } a *= vd.y; if (a < .004) discard; gl_FragColor = vec4(col, a); }' });
   const pts = new THREE.Points(g, pm); pts.frustumCulled = false; pts.renderOrder = 7; scene.add(pts);

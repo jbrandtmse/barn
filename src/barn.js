@@ -5,7 +5,7 @@ import { G, V, rnd, pick, reseed, MAT } from './kit.js';
 import { ctex, std, star } from './materials.js';
 import * as P from './props.js';
 
-export const FARM_NAME = 'Whinny Hollow';
+export const FARM_NAME = 'Little Texas Ranch';
 export const FL = .08, LOFT = 3.2, AX = 2.4, BAY = i => 14.7 - 4.2 * i, IN = [-6.96, -.5, -14.96, 6.96, 11.4, 14.96];
 export const STAIR = { x0: -1.95, x1: -5.85, z0: -14.85, z1: -13.6 };
 export const stairY = (x, z) => x < STAIR.x0 + .02 && x > STAIR.x1 && z > STAIR.z0 && z < STAIR.z1 + .1 ? FL + (LOFT - FL) * (STAIR.x0 - x) / (STAIR.x0 - STAIR.x1) : null;
@@ -99,6 +99,6 @@ export function xdoor(k, w, h, x, y, z, rows = 1) { const c = W0, t = .16, d = .
 export function signs(W) { // painted signboards, stall plates, quilt block
   const txt = (n, w, h, draw, o = {}) => std(n, { map: ctex(w, h, draw, false), roughness: .6, ...o }); const serif = '"Rockwell","Rockwell Nova","Roboto Slab","Clarendon","Georgia",serif';
   txt('quilt', 512, 512, (g, w) => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, w); const u = w / 8, T = (c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x * u, y * u) : g.moveTo(x * u, y * u)); g.fill(); }; g.save(); for (let r = 0; r < 4; r++) { g.save(); g.translate(w / 2, w / 2); g.rotate(r * Math.PI / 2); g.translate(-w / 2, -w / 2); T('#8e1f1b', [4, 4], [4, 2], [6, 2]); T('#d9a441', [4, 4], [6, 2], [6, 4]); T('#23405f', [4, 2], [5, 1], [6, 2]); T('#23405f', [6, 2], [7, 3], [6, 4]); T('#2f5d43', [6, 0], [8, 0], [8, 2], [7, 1]); T('#8e1f1b', [4, 0], [5, 1], [4, 2], [3, 1]); g.restore(); } g.restore(); g.strokeStyle = '#23405f'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, w - 14); });
-  txt('barnsign', 1024, 192, (g, w, h) => { g.fillStyle = '#1f3527'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e9d9ae'; g.lineWidth = 7; g.strokeRect(16, 16, w - 32, h - 32); g.fillStyle = '#f1e4bf'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 104px ${serif}`; g.fillText(FARM_NAME.toUpperCase(), w / 2, h / 2 + 6, w - 210); for (const x of [72, w - 72]) star(g, x, h / 2, 30, 5); });
+  txt('barnsign', 1344, 192, (g, w, h) => { g.fillStyle = '#1f3527'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e9d9ae'; g.lineWidth = 7; g.strokeRect(16, 16, w - 32, h - 32); g.fillStyle = '#f1e4bf'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 104px ${serif}`; g.fillText(FARM_NAME.toUpperCase(), w / 2, h / 2 + 6, w - 230); for (const x of [74, w - 74]) star(g, x, h / 2, 30, 5); });
   W.plates = W.names.map((n, i) => { const m = 'plate' + i; txt(m, 512, 144, (g, w, h) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#d8b364'); q.addColorStop(.5, '#f3dda0'); q.addColorStop(1, '#c79c4c'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#3a2610'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${n.length > 14 ? 56 : 78}px ${serif}`; g.fillText(n, w / 2, h / 2 + 4, w - 40); }, { metalness: .35, roughness: .4 }); return m; });
 }

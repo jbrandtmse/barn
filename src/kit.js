@@ -1,6 +1,7 @@
 // Geometry kit: primitives with metric UVs, transform stack, per-room material batching.
 import * as THREE from 'three';
 import { MAT } from './materials.js';
+import { LITE, TINY, seg as SG, ring as RG } from './device.js';
 export { MAT };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { V };
@@ -16,7 +17,7 @@ const geo = (p, n, u, i) => { const g = new THREE.BufferGeometry(); g.setAttribu
 export const G = {
   // rounded box
   box(w, h, d, r = .012, s = 1, gr = 0) {
-    if (r === 0) s = 0;
+    if (r === 0 || (LITE && r <= (TINY ? .013 : .008)) || (LITE && Math.min(w, h, d) <= (TINY ? .03 : .018))) s = 0; else if (LITE && s > 1) s = 1;
     r = !s ? 0 : Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4);
     return memo(`b${w.toFixed(4)},${h.toFixed(4)},${d.toFixed(4)},${r.toFixed(4)},${s},${gr}`, () => {
       const lg = !gr ? -1 : w >= h && w >= d ? 0 : h >= d ? 1 : 2; const n = 2 * s + 1, P = [], N = [], T = [], I = [], H = [w / 2, h / 2, d / 2];
@@ -37,19 +38,19 @@ export const G = {
       return geo(P, N, T, I);
     });
   },
-  cyl(rt, rb, h, s = 20, open = false, hs = 1) { return memo(`c${rt},${rb},${h},${s},${open},${hs}`, () => { const g = new THREE.CylinderGeometry(rt, rb, h, s, hs, open); return scaleUV(g, 2 * Math.PI * Math.max(rt, rb), h); }); },
-  sph(r, s = 16, t = 12) { return memo(`s${r},${s},${t}`, () => scaleUV(new THREE.SphereGeometry(r, s, t), 6.28 * r, 3.14 * r)); },
-  hemi(r, s = 18, t = 8) { return memo(`h${r},${s},${t}`, () => scaleUV(new THREE.SphereGeometry(r, s, t, 0, 6.2832, 0, Math.PI / 2), 6.28 * r, 1.57 * r)); },
-  tor(R, r, s = 24, t = 10, arc = 6.2832) { return memo(`t${R},${r},${s},${t},${arc}`, () => scaleUV(new THREE.TorusGeometry(R, r, t, s, arc), R * arc, 6.28 * r)); },
-  cap(r, l, s = 12, t = 5) { return memo(`p${r},${l},${s},${t}`, () => scaleUV(new THREE.CapsuleGeometry(r, l, t, s), 6.28 * r, l + 3 * r)); },
+  cyl(rt, rb, h, s = 20, open = false, hs = 1) { s = SG(s); return memo(`c${rt},${rb},${h},${s},${open},${hs}`, () => { const g = new THREE.CylinderGeometry(rt, rb, h, s, hs, open); return scaleUV(g, 2 * Math.PI * Math.max(rt, rb), h); }); },
+  sph(r, s = 16, t = 12) { s = SG(s); t = RG(t); return memo(`s${r},${s},${t}`, () => scaleUV(new THREE.SphereGeometry(r, s, t), 6.28 * r, 3.14 * r)); },
+  hemi(r, s = 18, t = 8) { s = SG(s); t = RG(t); return memo(`h${r},${s},${t}`, () => scaleUV(new THREE.SphereGeometry(r, s, t, 0, 6.2832, 0, Math.PI / 2), 6.28 * r, 1.57 * r)); },
+  tor(R, r, s = 24, t = 10, arc = 6.2832) { s = SG(s); t = RG(t); return memo(`t${R},${r},${s},${t},${arc}`, () => scaleUV(new THREE.TorusGeometry(R, r, t, s, arc), R * arc, 6.28 * r)); },
+  cap(r, l, s = 12, t = 5) { s = SG(s); t = RG(t); return memo(`p${r},${l},${s},${t}`, () => scaleUV(new THREE.CapsuleGeometry(r, l, t, s), 6.28 * r, l + 3 * r)); },
   // profile [[r,y],...]
-  lathe(pts, s = 24) { return memo('l' + pts.join() + s, () => { const v = pts.map(p => new THREE.Vector2(Math.max(p[0], 1e-4), p[1])); let L = 0; for (let i = 1; i < v.length; i++) L += v[i].distanceTo(v[i - 1]); return scaleUV(new THREE.LatheGeometry(v, s), 6.28 * Math.max(...pts.map(p => p[0])), L); }); },
-  slathe(pts, s = 24, n = 24) { const c = new THREE.SplineCurve(pts.map(p => new THREE.Vector2(p[0], p[1]))).getPoints(n); return G.lathe(c.map(p => [Math.max(0, p.x), p.y]), s); },
+  lathe(pts, s = 24) { s = SG(s); return memo('l' + pts.join() + s, () => { const v = pts.map(p => new THREE.Vector2(Math.max(p[0], 1e-4), p[1])); let L = 0; for (let i = 1; i < v.length; i++) L += v[i].distanceTo(v[i - 1]); return scaleUV(new THREE.LatheGeometry(v, s), 6.28 * Math.max(...pts.map(p => p[0])), L); }); },
+  slathe(pts, s = 24, n = 24) { n = SG(n); const c = new THREE.SplineCurve(pts.map(p => new THREE.Vector2(p[0], p[1]))).getPoints(n); return G.lathe(c.map(p => [Math.max(0, p.x), p.y]), s); },
   quad(w, h) { return memo(`q${w},${h}`, () => new THREE.PlaneGeometry(w, h)); },
   plane(w, h, a = 1, b = 1) { return memo(`P${w},${h},${a},${b}`, () => scaleUV(new THREE.PlaneGeometry(w, h, a, b), w, h)); },
   // tube along points; wrap: stripes-per-turn normalised uv for candy canes
   tube(pts, r, o = {}) {
-    const { seg = Math.max(8, pts.length * 5), rad = 10, wrap = 0, closed = false, taper = null, cap = true, tension = .5 } = o;
+    const { wrap = 0, closed = false, taper = null, cap = true, tension = .5 } = o, seg = SG(o.seg ?? Math.max(8, pts.length * 5)), rad = Math.max(o.rad ?? 10 , 3) > 5 ? RG(o.rad ?? 10) : o.rad;
     const cv = pts.length === 2 ? new THREE.LineCurve3(pts[0], pts[1]) : new THREE.CatmullRomCurve3(pts, closed, 'catmullrom', tension); const L = cv.getLength();
     const g = new THREE.TubeGeometry(cv, seg, r, rad, closed);
     const u = g.attributes.uv.array; for (let i = 0; i < u.length; i += 2) { const a = u[i], b = u[i + 1]; if (wrap) { u[i] = b * wrap; u[i + 1] = a * L / (r * 6.28) * .8; } else { u[i] = a * L; u[i + 1] = b * 6.28 * r; } }
@@ -59,7 +60,7 @@ export const G = {
   ext(shape, depth, o = {}) { const { b = .01, seg = 2, cs = 12 } = o; return new THREE.ExtrudeGeometry(shape, { depth: Math.max(depth - 2 * b, .001), bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: seg, curveSegments: cs, bevelOffset: -b }).translate(0, 0, -depth / 2 + b); },
   gumdrop(r, h, q = r > .3 ? 14 : 9) { return memo(`g${r},${h},${q}`, () => G.lathe([[0, h], [r * .42, h * .97], [r * .72, h * .74], [r * .9, h * .4], [r, h * .12], [r * .96, 0]].reverse(), q)); },
   // pillow / cushion: superellipsoid
-  pillow(w, h, d, e = .45, s = 20) { return memo(`w${w},${h},${d},${e},${s}`, () => { const g = new THREE.SphereGeometry(1, s, s >> 1), p = g.attributes.position.array; const f = (v, k) => Math.sign(v) * Math.pow(Math.abs(v), k);
+  pillow(w, h, d, e = .45, s = 20) { s = SG(s) + 1 >> 1 << 1; return memo(`w${w},${h},${d},${e},${s}`, () => { const g = new THREE.SphereGeometry(1, s, s >> 1), p = g.attributes.position.array; const f = (v, k) => Math.sign(v) * Math.pow(Math.abs(v), k);
     for (let i = 0; i < p.length; i += 3) { const y = p[i + 1], q = Math.sqrt(Math.max(0, 1 - y * y)) || 1e-6, a = Math.atan2(p[i + 2], p[i]); const rr = Math.pow(q, .55); p[i] = f(Math.cos(a), e) * rr * w / 2; p[i + 2] = f(Math.sin(a), e) * rr * d / 2; p[i + 1] = f(y, .8) * h / 2 * (1 - .25 * Math.pow(Math.abs(p[i] / (w / 2)) * Math.abs(p[i + 2] / (d / 2)), 1.5)); }
     g.computeVertexNormals(); const n = g.attributes.normal.array; for (let j = 0; j <= s >> 1; j++) { const a = j * (s + 1) * 3, b = (j * (s + 1) + s) * 3; for (let c = 0; c < 3; c++) { const m = (n[a + c] + n[b + c]) / 2; n[a + c] = n[b + c] = m; } }
     return scaleUV(g, w * 2.5, d); }); },
@@ -68,14 +69,28 @@ export const G = {
 };
 
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), tmpP = V(), tmpS = V(), nm = new THREE.Matrix3(), col = new THREE.Color();
-class Bucket { constructor(mat) { this.mat = mat; this.parts = []; this.nv = 0; this.ni = 0; } }
-const mergeBucket = (b) => {
-  const P = new Float32Array(b.nv * 3), N = new Float32Array(b.nv * 3), T = new Float32Array(b.nv * 2), CO = new Float32Array(b.nv * 3), I = b.nv > 65535 ? new Uint32Array(b.ni) : new Uint16Array(b.ni);
-  let v = 0, i = 0;
-  for (const p of b.parts) { P.set(p.P, v * 3); N.set(p.N, v * 3); T.set(p.T, v * 2); CO.set(p.C, v * 3); for (let k = 0; k < p.I.length; k++) I[i + k] = p.I[k] + v; i += p.I.length; v += p.P.length / 3; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(T, 2)); g.setAttribute('color', new THREE.BufferAttribute(CO, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+const NS = LITE ? 4 : 3, NArr = LITE ? Int8Array : Float32Array, CArr = LITE ? Uint16Array : Float32Array, H16 = THREE.DataUtils.toHalfFloat;
+class Bucket { // vertices go straight into growing blocks, so building a room leaves little garbage behind
+  constructor(mat) { this.mat = mat; this.vb = []; this.ib = []; this.nv = 0; this.ni = 0; }
+  verts(c) { let b = this.vb.at(-1); if (!b || b.n + c > b.cap) { const cap = Math.max(c, Math.min(16384, Math.max(128, this.nv))); this.vb.push(b = { cap, n: 0, P: new Float32Array(cap * 3), N: new NArr(cap * NS), T: new Float32Array(cap * 2), C: new CArr(cap * NS) }); } return b; }
+  index(c) { let b = this.ib.at(-1); if (!b || b.n + c > b.cap) { const cap = Math.max(c, Math.min(65536, Math.max(384, this.ni))); this.ib.push(b = { cap, n: 0, I: new Uint32Array(cap) }); } return b; }
+}
+const letGo = function () { this.array = null; };
+const attr = (a, n) => new THREE.BufferAttribute(a, n).onUpload(letGo);
+const strided = (a, norm, half) => { const d = new THREE.InterleavedBuffer(a, 4); if (half) d.isFloat16BufferAttribute = true; d.onUpload(letGo); return new THREE.InterleavedBufferAttribute(d, 3, 0, norm); };
+const mergeBucket = b => { // the page keeps no copy of the vertices once they are on the graphics chip
+  const n = b.nv, P = new Float32Array(n * 3), N = new NArr(n * NS), T = new Float32Array(n * 2), C = new CArr(n * NS), I = n > 65535 ? new Uint32Array(b.ni) : new Uint16Array(b.ni); let v = 0, i = 0;
+  b.vb.forEach((q, j) => { b.vb[j] = null; P.set(q.P.subarray(0, q.n * 3), v * 3); N.set(q.N.subarray(0, q.n * NS), v * NS); T.set(q.T.subarray(0, q.n * 2), v * 2); C.set(q.C.subarray(0, q.n * NS), v * NS); v += q.n; });
+  b.ib.forEach((q, j) => { b.ib[j] = null; I.set(q.I.subarray(0, q.n), i); i += q.n; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', attr(P, 3)); g.setAttribute('normal', LITE ? strided(N, true) : attr(N, 3)); g.setAttribute('uv', attr(T, 2)); g.setAttribute('color', LITE ? strided(C, false, true) : attr(C, 3)); g.setIndex(attr(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 };
-const NOCAST = new Set(['glass', 'water', 'glow', 'twinkle', 'ground', 'ice', 'winglow', 'hwinA', 'hwinB', 'flame', 'coalA', 'coalB', 'coalC', 'bathwater']);
+/* everything else that never changes (animals, trees, hills): pack it smaller on a phone, and drop the page's copy once it has been drawn */
+const half4 = (a, n) => { const c = a.length / n, o = new Uint16Array(c * 4); for (let i = 0; i < c; i++) for (let j = 0; j < n; j++) o[i * 4 + j] = H16(a[i * n + j]); return o; }, bytes4 = a => { const c = a.length / 3, o = new Int8Array(c * 4); for (let i = 0; i < c; i++) for (let j = 0; j < 3; j++) o[i * 4 + j] = Math.round(Math.max(-1, Math.min(1, a[i * 3 + j])) * 127); return o; };
+const SLIM = { normal: a => a.itemSize === 3 && strided(bytes4(a.array), true), color: a => a.itemSize === 3 && strided(half4(a.array, 3), false, true), flow: a => a.itemSize === 4 && new THREE.Float16BufferAttribute(half4(a.array, 4), 4), skinWeight: a => new THREE.BufferAttribute(Uint16Array.from(a.array, v => Math.round(v * 65535)), 4, true) };
+export const letGoAll = scene => { const seen = new Set(), packed = new Map(); scene.traverse(o => { const g = o.geometry; if (!g) return; if (o.isSkinnedMesh && o.frustumCulled && !o.boundingSphere) o.computeBoundingSphere(); if (seen.has(g)) return; seen.add(g); if (!g.boundingSphere) g.computeBoundingSphere();
+  if (LITE && !o.isInstancedMesh && !o.isPoints) for (const k in SLIM) { const a = g.attributes[k]; if (a?.array instanceof Float32Array && !a.isInterleavedBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage) { let q = packed.get(a); if (q === undefined) packed.set(a, q = SLIM[k](a)); if (q) g.setAttribute(k, q); } }
+  for (const a of [...Object.values(g.attributes), g.index]) { const d = a?.isInterleavedBufferAttribute ? a.data : a; if (!d || !d.array || d.usage !== THREE.StaticDrawUsage) continue; d.onUpload(letGo); } }); };
+const NOCAST = new Set(['glass', 'water', 'glow', 'twinkle', 'ground', 'ice', 'winglow', 'hwinA', 'hwinB', 'flame', 'coalA', 'coalB', 'coalC', 'campflame', 'campA', 'campB', 'campC', 'patioB', 'patioS', 'bathwater']);
 export class Kit {
   constructor() { this.m = new THREE.Matrix4(); this.st = []; this.sets = new Map(); this.key = 'ext'; this.cur = this.set('ext'); this.colliders = []; this.segs = []; }
   fresh() { return new Kit(); }
@@ -97,19 +112,19 @@ export class Kit {
     let b = this.cur.get(M); if (!b) this.cur.set(M, b = new Bucket(M));
     tmpM.compose(tmpP.set(o.x || 0, o.y || 0, o.z || 0), tmpQ.setFromEuler(tmpE.set(o.rx || 0, o.ry || 0, o.rz || 0, o.ord || 'YXZ')), Array.isArray(o.s) ? tmpS.set(...o.s) : tmpS.setScalar(o.s || 1)).premultiply(this.m);
     const p = g.attributes.position.array, n = g.attributes.normal.array, t = g.attributes.uv.array, c = p.length / 3, e = tmpM.elements; nm.getNormalMatrix(tmpM); const f = nm.elements;
-    const P = new Float32Array(c * 3), N = new Float32Array(c * 3), T = new Float32Array(c * 2), CO = new Float32Array(c * 3);
+    const Bk = b.verts(c), { P, N, T, C } = Bk, base = b.nv, n8 = LITE ? 127 : 1; let vi = Bk.n;
     let cr = 1, cg = 1, cb = 1; if (o.c !== undefined) { if (Array.isArray(o.c)) [cr, cg, cb] = o.c; else { col.set(o.c); cr = col.r; cg = col.g; cb = col.b; } }
     const tile = M.userData.tile || 1, uo = o.uo ?? (M.map && !o.keep ? rnd() : 0), us = o.us || 1, tw = o.tw;
-    for (let i = 0; i < c; i++) {
-      const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2], nx = n[a], ny = n[a + 1], nz = n[a + 2];
-      P[a] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[a + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[a + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
-      let X = f[0] * nx + f[3] * ny + f[6] * nz, Y = f[1] * nx + f[4] * ny + f[7] * nz, Z = f[2] * nx + f[5] * ny + f[8] * nz; const L = Math.hypot(X, Y, Z) || 1; N[a] = X / L; N[a + 1] = Y / L; N[a + 2] = Z / L;
-      if (o.sw && !tw) { T[i * 2] = t[i * 2 + 1] / tile * us; T[i * 2 + 1] = t[i * 2] / tile * us + uo; } else if (tw) { T[i * 2] = tw[0]; T[i * 2 + 1] = tw[1]; } else if (o.keep) { T[i * 2] = t[i * 2]; T[i * 2 + 1] = t[i * 2 + 1]; } else { T[i * 2] = t[i * 2] / tile * us + (o.uv0 ? o.uv0[0] / tile : uo); T[i * 2 + 1] = t[i * 2 + 1] / tile * us + (o.uv0 ? o.uv0[1] / tile : uo * .7); }
-      let q = 1; if (o.g) q = o.g(x, y, z, i); if (Array.isArray(q)) { CO[a] = q[0]; CO[a + 1] = q[1]; CO[a + 2] = q[2]; } else { CO[a] = cr * q; CO[a + 1] = cg * q; CO[a + 2] = cb * q; }
+    for (let i = 0; i < c; i++, vi++) {
+      const a = i * 3, A = vi * 3, D = vi * NS, U = vi * 2, x = p[a], y = p[a + 1], z = p[a + 2], nx = n[a], ny = n[a + 1], nz = n[a + 2];
+      P[A] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[A + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[A + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      const X = f[0] * nx + f[3] * ny + f[6] * nz, Y = f[1] * nx + f[4] * ny + f[7] * nz, Z = f[2] * nx + f[5] * ny + f[8] * nz, L = n8 / (Math.hypot(X, Y, Z) || 1); if (LITE) { N[D] = Math.round(X * L); N[D + 1] = Math.round(Y * L); N[D + 2] = Math.round(Z * L); } else { N[D] = X * L; N[D + 1] = Y * L; N[D + 2] = Z * L; }
+      if (o.sw && !tw) { T[U] = t[i * 2 + 1] / tile * us; T[U + 1] = t[i * 2] / tile * us + uo; } else if (tw) { T[U] = tw[0]; T[U + 1] = tw[1]; } else if (o.keep) { T[U] = t[i * 2]; T[U + 1] = t[i * 2 + 1]; } else { T[U] = t[i * 2] / tile * us + (o.uv0 ? o.uv0[0] / tile : uo); T[U + 1] = t[i * 2 + 1] / tile * us + (o.uv0 ? o.uv0[1] / tile : uo * .7); }
+      let q = 1, r0, g0, b0; if (o.g) q = o.g(x, y, z, i); if (Array.isArray(q)) [r0, g0, b0] = q; else { r0 = cr * q; g0 = cg * q; b0 = cb * q; }
+      if (LITE) { C[D] = H16(r0); C[D + 1] = H16(g0); C[D + 2] = H16(b0); } else { C[D] = r0; C[D + 1] = g0; C[D + 2] = b0; }
     }
-    let I = g.index ? g.index.array : null; if (!I) { I = new Uint32Array(c); for (let i = 0; i < c; i++) I[i] = i; }
-    if (tmpM.determinant() < 0) { I = I.slice(); for (let i = 0; i < I.length; i += 3) { const s = I[i]; I[i] = I[i + 1]; I[i + 1] = s; } }
-    b.parts.push({ P, N, T, C: CO, I }); b.nv += c; b.ni += I.length;
+    Bk.n = vi; const src = g.index ? g.index.array : null, ni = src ? src.length : c, Ib = b.index(ni), II = Ib.I; let k = Ib.n; const flip = tmpM.determinant() < 0;
+    for (let i = 0; i < ni; i += 3) { const a = src ? src[i] : i, d = src ? src[i + 1] : i + 1, q = src ? src[i + 2] : i + 2; II[k++] = (flip ? d : a) + base; II[k++] = (flip ? a : d) + base; II[k++] = q + base; } Ib.n = k; b.nv += c; b.ni += ni;
     if (g.userData.ends) { const [a0, a1, r] = g.userData.ends, sg = G.sph(r, 10, 6); for (const q of [a0, a1]) { const w = V(q.x, q.y, q.z); this.at(o.x || 0, o.y || 0, o.z || 0, o.ry || 0, () => this.add(sg, M, { x: w.x, y: w.y, z: w.z, c: M.name?.startsWith('stripe') ? 0xffffff : o.c, tw: o.tw }), 1, o.rx || 0, o.rz || 0); } }
     return this;
   }
@@ -137,8 +152,8 @@ export class Kit {
   roomGroup(k) { this.groups ??= {}; return this.groups[k] ??= Object.assign(new THREE.Group(), { name: k }); }
   finish(scene) {
     let tris = 0, dc = 0;
-    for (const [k, s] of this.sets) { const g = this.roomGroup(k); for (const b of s.values()) { if (!b.nv) continue; const me = new THREE.Mesh(mergeBucket(b), b.mat); me.castShadow = !NOCAST.has(b.mat.name); me.receiveShadow = b.mat.name !== 'glow'; me.name = k + ':' + b.mat.name; me.matrixAutoUpdate = false; g.add(me); tris += b.ni / 3; dc++; b.parts = null; } }
+    for (const [k, s] of this.sets) { const g = this.roomGroup(k); for (const b of s.values()) { if (!b.nv) continue; const me = new THREE.Mesh(mergeBucket(b), b.mat); me.castShadow = !NOCAST.has(b.mat.name); me.receiveShadow = b.mat.name !== 'glow'; me.name = k + ':' + b.mat.name; me.matrixAutoUpdate = false; g.add(me); tris += b.ni / 3; dc++; } }
     for (const g of Object.values(this.groups)) scene.add(g);
-    this.sets.clear(); return { tris, dc };
+    this.sets.clear(); cache.clear(); return { tris, dc };
   }
 }
