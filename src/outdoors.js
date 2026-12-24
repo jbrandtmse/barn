@@ -227,7 +227,7 @@ function campfire(k, W) { // stands on the brow of the hill. +z looks down over 
   k.at(2.02, 0, .92, 0, () => P.bucket(k, .14, .26, 0xb8bcc0, 'water')); k.solid(1.88, 2.16, .78, 1.06, 0, .4);
   tent(k, W); guitar(k, W);
   // the sign, and lanterns on shepherd's hooks
-  k.at(-2.95, 0, -1.55, .72, () => { for (const s of [-1, 1]) k.bx(.09, 1.42, .09, 'timber', s * .56, -.1, 0, { c: CEDAR2 }); k.box(1.30, .42, .05, 'timber', 0, 1.02, .06, { c: CEDAR2 }); k.add(G.quad(1.24, .387), 'campsign', { y: 1.02, z: .0865, keep: 1 }); k.at(0, 1.40, 0, 0, () => P.horseshoe(k, 1.1)); k.solid(-.62, .62, -.06, .10, 0, 1.4); k.snowRidge([-.65, 1.23, .06], [.65, 1.23, .06], .07, .04); S.campsign = k.wp(0, 1.05, .1); });
+  k.at(-2.95, 0, -1.55, .72, () => { for (const s of [-1, 1]) k.bx(.09, 1.42, .09, 'timber', s * .56, -.1, 0, { c: CEDAR2 }); k.box(1.30, .42, .05, 'timber', 0, 1.02, .06, { c: CEDAR2 }); k.add(G.quad(1.24, .387), 'campsign', { y: 1.02, z: .0865, keep: 1 }); k.at(0, 1.40, 0, 0, () => P.horseshoe(k, 1.1)); k.solid(-.62, .62, -.06, .10, 0, 1.4); k.snowRidge(k.wp(-.65, 1.23, .06), k.wp(.65, 1.23, .06), .07, .04); S.campsign = k.wp(0, 1.05, .1); });
   W.campLamps = []; for (const [x, z, a] of [[-1.98, -2.32, .7], [2.75, 1.75, -2.2]]) k.at(x, 0, z, a, () => { k.tube([V(0, -.1, 0), V(0, 1.55, 0), V(.05, 1.72, 0), V(.17, 1.75, 0), V(.24, 1.66, 0)], .010, 'iron', { rad: 7, seg: 26 }); k.at(.235, 1.32, 0, .4, () => P.lantern(k, true, 0x2c3a34), .85); W.campLamps.push(k.wp(.235, 1.45, 0)); k.solid(-.05, .05, -.05, .05, 0, 1.6); });
   k.at(-2.02, 0, .95, 0, () => { }); // clear path from the lane
 }
