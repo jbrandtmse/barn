@@ -42,6 +42,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #card{position:absolute;z-index:2;left:50%;top:max(76px,9vh);transform:translateX(-50%);width:min(430px,calc(100vw - 32px));background:var(--cream);color:#2a2014;padding:16px 20px 17px;opacity:0;transition:opacity .4s;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 0 0 5px var(--cream),inset 0 0 0 6px rgba(156,42,34,.65)}
 #card b{display:block;font:700 23px/1.15 var(--slab);color:#8b231c;margin-bottom:3px}
 #card em{display:block;font-style:normal;font-weight:600;font-size:14px;color:#5d5138;margin-bottom:6px}
+#round{position:absolute;z-index:1;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-14px);display:flex;align-items:center;gap:11px;height:46px;padding:0 17px 0 12px;background:rgba(20,35,26,.9);box-shadow:inset 0 0 0 1px rgba(217,178,95,.6);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s}
+#round.up{opacity:1;transform:translate(-50%,0)}#round i{width:26px;height:26px;color:var(--gold)}#round i svg{display:block;width:26px;height:26px}#round b{font:700 25px/1 var(--slab);font-variant-numeric:tabular-nums;min-width:2.5em}#round span{font-weight:600;font-size:16px}#round em{font:700 16px/1 var(--slab);font-style:normal;background:var(--red);color:#fff6e2;padding:6px 8px}
+#hud.riding #card{top:calc(max(14px,env(safe-area-inset-top)) + 62px)}
+@media (max-width:1180px){#round{top:calc(max(14px,env(safe-area-inset-top)) + 54px)}#hud.riding #card{top:calc(max(14px,env(safe-area-inset-top)) + 112px)}#hud.riding #place{visibility:hidden}}
 #help{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));background:rgba(20,35,26,.88);padding:14px 18px;font-size:15px;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 0 1px rgba(217,178,95,.45)}
 @media (max-width:1040px){#help{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 84px)}}
 #help table{border-spacing:0}#help td{padding:2px 14px 2px 0;vertical-align:top}#help td:first-child{font-weight:700;color:var(--gold);white-space:nowrap}
@@ -61,6 +65,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (orientation:portrait){
  .touch #place{top:calc(max(14px,env(safe-area-inset-top)) + 56px)}.touch #card{top:calc(max(14px,env(safe-area-inset-top)) + 100px)}
 }
+@media (max-width:420px){#round{gap:8px;padding:0 12px 0 9px}#round b{font-size:22px}#round span{font-size:14.5px}}
 @media (orientation:landscape) and (max-height:520px){ /* a phone on its side: the prompt sits between the two hands */
  .touch{--b:62px;--u:104px;--pb:max(14px,env(safe-area-inset-bottom));--mid:calc(100vw - max(14px,env(safe-area-inset-left)) - max(18px,env(safe-area-inset-right)) - 344px)}
  .touch #prompt,.touch #card{left:calc(50% + 47px + (max(14px,env(safe-area-inset-left)) - max(18px,env(safe-area-inset-right)))/2)}

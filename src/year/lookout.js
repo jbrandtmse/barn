@@ -18,14 +18,18 @@ const LINES = {
   squirrels: ['Five years of squirrels, and he has never caught one. He remains hopeful.', 'The squirrel started it. The squirrel always starts it.'],
   chipmunks: ['It went down that hole once and he waited an hour. It came up behind him.', 'Very small. Very fast. Very much on his list.'],
   hawk: ['He cannot do anything about the sky. It bothers him.', 'He is keeping an eye on it, and the hens are keeping an eye on him.'],
-  geese: ['He has counted them twice, the way he counts the sheep.', 'They are only stopping over. He has not been told.'] };
-const NAME = { bears: 'the bears', fox: 'the fox', deer: 'the deer', raccoons: 'the raccoons', rabbits: 'a rabbit', squirrels: 'a squirrel', chipmunks: 'a chipmunk', hawk: 'the hawk', geese: 'the visiting geese' };
+  geese: ['He has counted them twice, the way he counts the sheep.', 'They are only stopping over. He has not been told.'],
+  heron: ['He has been told it is a bird. He thinks it is a fence post with plans.', 'They have both been holding still for a while now. Bandit blinked first.', 'It has not moved since Tuesday, as far as he can tell. He respects that.'],
+  turtles: ['He has counted five. One of them is on top of another one, so he counted again.', 'They have not moved. He finds this suspicious.', 'You cannot herd them. He has thought about it from every side.'],
+  frogs: ['It was a leaf. Then it blinked.', 'Very small, very green, and it was here a moment ago.'],
+  turkeys: ['Somebody left the gate open on some very large chickens. It was not him.', 'The big one is doing the thing with his tail. Bandit has decided not to take it personally.', 'He tried to count them. They tried to count him.'] };
+const NAME = { bears: 'the bears', fox: 'the fox', deer: 'the deer', raccoons: 'the raccoons', rabbits: 'a rabbit', squirrels: 'a squirrel', chipmunks: 'a chipmunk', hawk: 'the hawk', geese: 'the visiting geese', heron: 'the heron', turtles: 'the turtles', frogs: 'a frog', turkeys: 'the wild turkeys' };
 
 export async function lookout(W, ani) {
   // what stands about on the farm and hides things: firs down to the ground, crowns on a bare trunk
   const TREES = W.trunks.map(([x, z, r]) => { const y = terrain(x, z); return r < .23 ? { x, z, y, r: 2.0, lo: 1.5, hi: 4.4 } : r >= .4 ? { x, z, y, r: 9.5 * r, lo: 8 * r, hi: 24 * r } : { x, z, y, r: 8.6 * r, lo: .3, hi: 36 * r, fir: 1 }; });
   const leafy = (x0, y0, z0, x1, y1, z1) => { const dx = x1 - x0, dz = z1 - z0, L = dx * dx + dz * dz || 1e-6; for (const t of TREES) { const u = ((t.x - x0) * dx + (t.z - z0) * dz) / L; if (u < .02 || u > .995) continue; const d = Math.hypot(x0 + dx * u - t.x, z0 + dz * u - t.z), h = y0 + (y1 - y0) * u - t.y; if (h < -1 || h > t.hi) continue; if (t.fir ? d < Math.max(.3, t.r * (1 - h / t.hi)) : h > t.lo ? d < t.r * (W.season === 'winter' ? .25 : .9) : d < .34) return true; } return false; };
-  const dog = W.dog, P = W.p, H = W.house, own = dog.upd, bun = W.beasts.find(b => b.id === 'bunny'), v3 = V(), up = b => b && b.vis && b.root.visible;
+  const dog = W.dog, P = W.p, H = W.house, own = dog.upd, bun = W.beasts.find(b => b.id === 'bunny'), v3 = V(), up = b => b && b.vis && (!b.root || b.root.visible);
   const FAM = [
     { k: 'bears', r: 44, h: .75, s: 2.6, all: () => W.season === 'winter' ? [] : [W.bears.mom, ...W.bears.cubs] },
     { k: 'fox', r: 46, h: .32, s: 1.5, all: () => W.fox.st === 'away' ? [] : [W.fox.b] },
@@ -35,7 +39,11 @@ export async function lookout(W, ani) {
     { k: 'squirrels', r: 17, h: .12, s: .6, all: () => W.squirrels.filter(b => !b.hid) },
     { k: 'chipmunks', r: 9, h: .06, s: .4, all: () => (W.chips || []).filter(b => !b.hid) },
     { k: 'hawk', r: 75, h: 0, s: 2.2, sky: 1, all: () => W.sky.hawk ? [W.sky.hawk] : [] },
-    { k: 'geese', r: 30, h: .4, s: 1.8, all: () => W.sky.visit?.B.filter(b => b.st === 'swim') || [] }];
+    { k: 'geese', r: 30, h: .4, s: 1.8, all: () => W.sky.visit?.B.filter(b => b.st === 'swim') || [] },
+    { k: 'heron', r: 40, h: .8, s: 1.9, all: () => W.heron?.all.filter(b => b.st === 'stand') || [] },
+    { k: 'turtles', r: 20, h: .06, s: 1.2, near: 4, all: () => W.pondlife?.turtles?.all.filter(b => b.st === 'bask') || [] },
+    { k: 'frogs', r: 9, h: .04, s: .45, near: 2.6, all: () => W.pondlife?.frogs?.all.filter(b => b.st === 'sit') || [] },
+    { k: 'turkeys', r: 48, h: .5, s: 1.8, all: () => W.turkeys?.spot() || [] }];
   for (const F of FAM) { F.cool = R(0, 10); F.was = false; F.n = 0; }
   const A = W.lookout = { st: 'off', F: null, b: null, t: 0, k: 0, rest: 20, praise: 0, FAM };
   // can you see it from where you stand? hills, the barn and the house get in the way
@@ -59,7 +67,7 @@ export async function lookout(W, ani) {
     else if (A.st === 'turn') { dog.hx += (cl(wrap(want - dog.yaw), -.9, .9) - dog.hx) * e; dog.hy += (py * .8 - dog.hy) * e; if (face() || A.t > 2) { A.st = 'point'; A.t = 0; } }
     else { face(1.2); A.glance -= dt; const me = A.glance < 0; if (A.glance < -.9) { A.glance = R(2.6, 5); if (!A.looked && R() < .5) ani.say(dog, R() < .5 ? 'whine' : 'woof', .7); } // back at you, back at it: are you getting this?
       dog.hx += ((me ? cl(wrap(Math.atan2(P.x - dog.x, P.z - dog.z) - dog.yaw), -1.25, 1.25) : 0) - dog.hx) * Math.min(1, dt * 7); dog.hy += ((me ? .5 : py * .85) - dog.hy) * e; if (Math.hypot(P.x - A.lx, P.z - A.lz) > 3.2 && d > 3.4) { A.lx = P.x; A.lz = P.z; const [x, z] = stand(); A.st = 'go'; A.t = 0; ani.to(dog, x, z); }
-      if (A.t > (A.looked ? 9 : 17) || A.tot > 60 || flat(b) < 5 && A.F.k !== 'hawk') { if (A.looked) A.praise = 9; end(); } }
+      if (A.t > (A.looked ? 9 : 17) || A.tot > 60 || flat(b) < Math.min(5, A.F.near ?? 5) && A.F.k !== 'hawk') { if (A.looked) A.praise = 9; end(); } }
     dog.y += (W.ground_(dog.x, dog.z, dog.y) - dog.y) * Math.min(1, dt * 14); dog.idle = 0; };
   // the stance, laid over the ordinary standing pose: neck out, tail level, one forepaw forgotten in the air
   const post = dog.post; dog.post = dt => { post?.(dt); if (A.k <= 0) return; const k = ease(A.k), b = dog.b, n = A.paw || 'L', m = 1 - Math.min(1, dog.mv ?? 0), tw = Math.sin(W.t * 1.9) * .012, mix = (o, v, w = k) => o.x += (v - o.x) * w; const sky = A.F?.sky ? .35 : 1;
@@ -68,7 +76,7 @@ export async function lookout(W, ani) {
     for (let i = 0; i < 4; i++) { const t = b['t' + i]; if (t) { mix(t.rotation, [.42, .10, .08, .04][i]); t.rotation.y *= 1 - k * .95; t.rotation.z *= 1 - k * .9; } } };
   // looking round for company, a few times a second at most
   let tick = 0; W.updates.push((t, dt) => { A.rest -= dt; for (const F of FAM) { F.cool -= dt; const v = W.visits[F.k]; if (v && v.on !== F.was) { F.was = v.on; if (v.on) F.cool = Math.min(F.cool, R(3, 9)); } } if ((tick -= dt) > 0) return; tick = .4; if (W.fourth?.show) A.rest = Math.max(A.rest, 8); /* tonight he is watching the sky with everybody else */
-    if (A.st !== 'off' || A.rest > 0 || !W.ready || !free() || W.sit || W.peeking?.at || Math.hypot(dog.x - P.x, dog.z - P.z) > 8) return; let best = null, bs = 1; for (const F of FAM) { if (F.cool > 0) continue; const b = spot(F); if (!b) continue; const d = flat(b), a = Math.abs(wrap(Math.atan2(-(b.x - P.x), -(b.z - P.z)) - P.yaw)); if (d < 7 && !F.sky) { F.cool = 40; continue; } if (d < 11 && a < .25 && F.k !== 'hawk') { F.cool = Math.max(F.cool, 12); continue; } /* you are looking straight at it already */ const s = d / F.r; if (s < bs) { bs = s; best = [F, b]; } } if (best) begin(...best); });
+    if (A.st !== 'off' || A.rest > 0 || !W.ready || !free() || W.sit || W.peeking?.at || Math.hypot(dog.x - P.x, dog.z - P.z) > 8) return; let best = null, bs = 1; for (const F of FAM) { if (F.cool > 0) continue; const b = spot(F); if (!b) continue; const d = flat(b), a = Math.abs(wrap(Math.atan2(-(b.x - P.x), -(b.z - P.z)) - P.yaw)); if (d < (F.near ?? 7) && !F.sky) { F.cool = 40; continue; } if (d < (F.near ? F.near + 1 : 11) && a < .25 && F.k !== 'hawk') { F.cool = Math.max(F.cool, 12); continue; } /* you are looking straight at it already */ const s = d / F.r; if (s < bs) { bs = s; best = [F, b]; } } if (best) begin(...best); });
   const front = r => v3.set(P.x - Math.sin(P.yaw) * r, P.y + .9, P.z - Math.cos(P.yaw) * r);
   W.inter.push({ at: () => front(1.3), r: 1.6, pri: -1, noaim: 1, verb: 'Look', label: 'See what Bandit sees', when: () => A.st !== 'off' && A.said && !A.looked && !W.peeking?.at && free() && !W.sit, act: () => { let { F, b } = A; if (!clear(b, F.h) || !up(b)) { b = spot(F); if (!b) { end(6); W.card('Gone again', 'a moment ago', 'Bandit saw it. You have only his word for it, but his word has always been good.', 6); return; } A.b = b; } const q = V(), d = Math.hypot(flat(b), b.y - P.y), L = LINES[F.k], n = Math.round(flat(b) / .75 / 5) * 5; A.looked = 1; A.t = 0; W.visits[F.k]?.hold(25); peek(W, () => q.set(b.x, b.y + F.h, b.z), 9, cl(2 * Math.atan(F.s * .75 * Math.max(1, .7 / W.cam.aspect) / d) * 57.3, 3.6, 40));
     W.card(`Bandit has found ${NAME[F.k]}`, F.sky ? 'straight up, more or less' : n < 10 ? 'just over there' : `about ${n} steps away`, L[F.n++ % L.length], 8); A.praise = 14; } },

@@ -1,6 +1,6 @@
 # Ideas for Little Texas Ranch
 
-Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round).
+Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third).
 
 ## Wildlife
 
@@ -12,8 +12,8 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 - [x] **4. Fox** (chosen). Crosses the snowy field at dusk and pounces for mice.
 - [x] **5. Raccoons** (chosen). Raid the outdoor kitchen at night and scatter when you walk up.
 - [x] **6. Squirrels and chipmunks** (chosen). In the big oak and at the bird feeder.
-- [ ] **7. Wild turkeys.** A flock in the orchard, with a tom that fans his tail.
-- [ ] **8. Pond life.** A great blue heron, frogs, turtles on a log and dragonflies.
+- [x] **7. Wild turkeys** (chosen, round three). A flock in the orchard, with a tom that fans his tail.
+- [x] **8. Pond life** (chosen, round three). A great blue heron, frogs, turtles on a log and dragonflies.
 - [x] **9. In the sky** (chosen). A circling hawk, geese flying in a V in fall, and bats at dusk.
 - [x] **10. Butterflies and hummingbirds** (chosen). In the garden in spring and summer.
 
@@ -42,5 +42,5 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 ## Added on 2026-12-29, after the first round
 
 - [x] **24. Holidays through the year** (chosen, round two, big). Fireworks over the pond for the Fourth of July, glowing jack-o'-lanterns for Halloween, a Thanksgiving table in the farmhouse and an Easter egg hunt. Winter already has Christmas.
-- [ ] **25. Jumping course for Scout.** Rails and barrels in the pasture to ride over and around, with a timer and ribbons to hang in the barn.
+- [x] **25. Jumping course for Scout** (chosen, round three). Rails and barrels in the pasture to ride over and around, with a timer and ribbons to hang in the barn.
 - [x] **26. New babies in spring** (chosen, round two, big). A newborn foal takes its first wobbly steps in the straw beside its mother, and a hen's eggs hatch while you watch.

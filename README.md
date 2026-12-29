@@ -32,11 +32,15 @@ Wild animals come and go as they please, so you never quite know who will be abo
 
 - **Around the farmhouse:** deer, and rabbits in the kitchen garden. After dark, raccoons raid the outdoor kitchen.
 - **At the bottom of the driveway:** a mother bear and her two cubs. In winter they sleep in their den.
-- **By the pond and the big oak:** squirrels and chipmunks around the bird feeder, geese on the water and a hawk on the dead tree.
+- **At the pond:** a great blue heron in the shallows, turtles in a row on their log, frogs, dragonflies and visiting geese.
+- **By the big oak:** squirrels and chipmunks around the bird feeder, and a hawk on the dead tree.
+- **In the orchard:** wild turkeys. In spring the toms fan their tails.
 - **Out in the fields:** a fox, from late afternoon on.
 - **In the garden:** butterflies, bees and hummingbirds in the warm months. Bats come out at dusk.
 
 There is weather too: rain, thunderstorms, morning fog and sometimes a rainbow. On clear nights watch for shooting stars, and in winter for the northern lights.
+
+Scout will carry you anywhere, and he likes to jump. His course is in the pasture past the corral: open the corral gate, climb up, and ride in under the arch. Hold Up and he canters. Press Space as he comes to a rail, then follow the arrow over five jumps and in and out of three barrels. There are five ribbons to win, and a board for them in the barn. If you would rather watch, hop down by the course board and send him round by himself.
 
 Bandit the collie keeps watch. When he stops with one paw in the air, press Space to see what he sees.
 
