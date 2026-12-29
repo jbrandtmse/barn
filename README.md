@@ -6,7 +6,7 @@ A 3D country barn you can walk around and explore in your browser. There are hor
 
 **[Play it in your browser](https://jbrandtmse.github.io/barn/)**, on a computer, a phone or a tablet.
 
-Or download [`barn.html`](barn.html) and open it. It is one self-contained file: nothing to install, and it works offline. It has been tested in Chrome on a Mac, including at iPhone and iPad screen sizes, but not yet on a real phone or in Safari.
+Or download [`barn.html`](barn.html) and open it. It is one self-contained file: nothing to install, and it works offline. It has been tested in Chrome on a Mac and in Safari on simulated iPhones and iPads, but not yet on a real phone. The first visit takes the longest, because the browser prepares all the graphics once.
 
 | Key | Action |
 | --- | --- |
@@ -16,6 +16,7 @@ Or download [`barn.html`](barn.html) and open it. It is one self-contained file:
 | Drag | Look around |
 | N | Next season |
 | T | Next time of day |
+| Y | Change the weather |
 | M | Music on or off |
 | H | Help |
 
@@ -24,6 +25,18 @@ On a phone or tablet, the arrow buttons walk and turn, dragging looks around, an
 Ten lucky horseshoes are hidden around the farm.
 
 The farmhouse door is never locked. Follow the lane up the hill from the barn, press Space at the door and walk in. Nobody is home, and nearly everything inside does something.
+
+Maple is hitched up in front of the barn. Climb aboard and she takes you around the farm, in a sleigh in winter and a hay wagon the rest of the year. She knows the way: Up asks for a trot, and Down slows her, then stops her.
+
+Wild animals come and go as they please, so you never quite know who will be about:
+
+- **Around the farmhouse:** deer, and rabbits in the kitchen garden. After dark, raccoons raid the outdoor kitchen.
+- **At the bottom of the driveway:** a mother bear and her two cubs. In winter they sleep in their den.
+- **By the pond and the big oak:** squirrels and chipmunks around the bird feeder, geese on the water and a hawk on the dead tree.
+- **Out in the fields:** a fox, from late afternoon on.
+- **In the garden:** butterflies, bees and hummingbirds in the warm months. Bats come out at dusk.
+
+There is weather too: rain, thunderstorms, morning fog and sometimes a rainbow. On clear nights watch for shooting stars, and in winter for the northern lights.
 
 The kitchen's back door opens onto an outdoor kitchen with a grill, a smoker and a long table. The camp fire is out past the front gate, with a tent, a guitar and marshmallows to roast.
 

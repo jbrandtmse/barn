@@ -43,12 +43,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #card b{display:block;font:700 23px/1.15 var(--slab);color:#8b231c;margin-bottom:3px}
 #card em{display:block;font-style:normal;font-weight:600;font-size:14px;color:#5d5138;margin-bottom:6px}
 #help{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));background:rgba(20,35,26,.88);padding:14px 18px;font-size:15px;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 0 1px rgba(217,178,95,.45)}
+@media (max-width:1040px){#help{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 84px)}}
 #help table{border-spacing:0}#help td{padding:2px 14px 2px 0;vertical-align:top}#help td:first-child{font-weight:700;color:var(--gold);white-space:nowrap}
 #pad,#use{display:none}
 .tch{display:none}.touch .tch{display:inline}.touch .keys,.touch #help,.touch #prompt kbd{display:none}
 .touch,.touch body{position:fixed;inset:0;width:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 .touch{--b:68px;--u:112px;--pb:max(20px,env(safe-area-inset-bottom))}
-.touch #prompt{bottom:calc(var(--pb) + var(--b)*2 + 34px);font-size:16px;padding:10px 16px}
+.touch #prompt{width:max-content;bottom:calc(var(--pb) + var(--b)*2 + 34px);font-size:16px;padding:10px 16px}
 .touch #pad{display:grid;grid-template:repeat(2,var(--b))/repeat(3,var(--b));gap:7px;position:absolute;left:max(14px,env(safe-area-inset-left));bottom:var(--pb);pointer-events:auto}
 .touch #pad button,.touch #use{border:0;background:rgba(20,35,26,.66);color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(243,231,198,.5);display:grid;place-items:center}
 .touch #pad button svg{width:28px;height:28px}.touch #pad button:active,.touch #use:active{background:var(--red)}
@@ -56,6 +57,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .touch #use{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(var(--pb) + 6px);width:var(--u);height:var(--u);border-radius:50%;pointer-events:auto;font:700 19px/1.1 var(--slab);background:rgba(156,42,34,.84)}
 .touch #tools button span{display:none}.touch #tools button{width:44px;height:44px;padding:0;justify-content:center}.touch #shoes{height:44px;padding:0 10px}.touch #tools{max-width:none;flex-wrap:nowrap}
 .touch:not(.on) #pad,.touch:not(.on) #use{visibility:hidden}
+@media (max-width:374px) and (orientation:portrait){.touch{--b:58px;--u:92px}}
 @media (orientation:portrait){
  .touch #place{top:calc(max(14px,env(safe-area-inset-top)) + 56px)}.touch #card{top:calc(max(14px,env(safe-area-inset-top)) + 100px)}
 }
@@ -63,11 +65,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  .touch{--b:62px;--u:104px;--pb:max(14px,env(safe-area-inset-bottom));--mid:calc(100vw - max(14px,env(safe-area-inset-left)) - max(18px,env(safe-area-inset-right)) - 344px)}
  .touch #prompt,.touch #card{left:calc(50% + 47px + (max(14px,env(safe-area-inset-left)) - max(18px,env(safe-area-inset-right)))/2)}
  .touch #prompt{bottom:var(--pb);max-width:var(--mid)}
- .touch #card{top:auto;bottom:calc(var(--pb) + 58px);width:min(430px,var(--mid));padding:11px 16px 12px;font-size:14.5px;line-height:1.35}.touch #card b{font-size:19px}.touch #card em{margin-bottom:3px}
+ .touch #card{left:max(14px,env(safe-area-inset-left));transform:none;top:calc(max(14px,env(safe-area-inset-top)) + 32px);width:min(300px,45vw);padding:11px 16px 12px;font-size:14.5px;line-height:1.35}.touch #card b{font-size:19px}.touch #card em{margin-bottom:3px}
  .touch #title h1{font-size:44px}.touch #title p{max-width:560px;font-size:15px}
 }
 @media (min-width:700px) and (min-height:700px){.touch{--b:84px;--u:136px}.touch #prompt{font-size:19px}.touch #use{font-size:22px}}
-@media (max-width:760px) and (hover:hover){#tools button span{display:none}}
+@media (max-width:1060px) and (hover:hover){#tools button span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
@@ -79,11 +81,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div id="shoes" title="Lucky horseshoes found"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M5 21c-1-3-2-6-2-9a9 9 0 0 1 18 0c0 3-1 6-2 9"/></svg><b id="sc">0 / 10</b></div>
   <button id="bs" aria-label="Change season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg><span></span></button>
   <button id="bt" aria-label="Change time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span></span></button>
+  <button id="bw" aria-label="Change the weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15.5a4.2 4.2 0 0 1-.3-8.4 5.6 5.6 0 0 1 10.7 1.2 3.6 3.6 0 0 1 .1 7.2z"/><path d="M8.5 18.5l-1 3M12.5 18.5l-1 3M16.5 18.5l-1 3"/></svg><span></span></button>
   <button id="bm" aria-label="Music on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span></span></button>
  </div>
  <div id="card" role="status"></div>
  <div id="prompt"><kbd>Space</kbd><span id="pt"></span></div>
- <div id="help"><table><tr><td>Arrow keys</td><td>walk and turn</td></tr><tr><td>Shift</td><td>walk faster</td></tr><tr><td>Space</td><td>pet, ring, open, play</td></tr><tr><td>Drag</td><td>look around</td></tr><tr><td>N / T / M</td><td>season, time of day, music</td></tr><tr><td>H</td><td>hide or show this</td></tr></table></div>
+ <div id="help"><table><tr><td>Arrow keys</td><td>walk and turn</td></tr><tr><td>Shift</td><td>walk faster</td></tr><tr><td>Space</td><td>pet, ring, open, play</td></tr><tr><td>Drag</td><td>look around</td></tr><tr><td>N / T / Y / M</td><td>season, time of day, weather, music</td></tr><tr><td>H</td><td>hide or show this</td></tr></table></div>
  <div id="pad"><button class="u" data-k="ArrowUp" aria-label="Walk forward"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l9 15H3z"/></svg></button><button class="l" data-k="ArrowLeft" aria-label="Turn left"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 12l15-9v18z"/></svg></button><button class="d" data-k="ArrowDown" aria-label="Walk back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20L3 5h18z"/></svg></button><button class="r" data-k="ArrowRight" aria-label="Turn right"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12L5 3v18z"/></svg></button></div>
  <button id="use" aria-label="Interact">Say hi</button>
 </div>

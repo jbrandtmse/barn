@@ -56,7 +56,7 @@ export class Sound {
     // the band: closest to the tack-room radio, softened everywhere else
     const rd = W.house?.in ? W.house.spot.record : W.spot?.radio, d = rd ? Math.hypot(p.x - rd.x, p.z - rd.z) : 9, mg = this.on ? (inn ? .20 + .10 / (1 + d * .3) : .13) : 0; set(this.mus, mg, .8); this.musF.frequency.setTargetAtTime(inn ? 5600 : 2500, t, .6); this.revG.gain.setTargetAtTime(inn ? .55 : .25, t, .5); if (this.on) this.sequence(t);
   }
-  toggleMusic() { this.on = !this.on; if (this.on && this.band && this.x) this.band.at = this.x.currentTime + .3; return this.on; }
+  toggleMusic() { this.on = !this.on; if (this.on && this.band && this.x) this.band.at = this.x.currentTime + .3; this.onMusic?.(this.on); return this.on; }
   pickTune(i) { const set = SETS[this.W.season] || SETS.winter, b = this.band; if (!b) return null; b.set = this.W.season; b.i = i % set.length; b.t = parse(T[set[b.i]]); b.step = 0; b.pass = 0; b.from = 0; return b.t.n; }
   nextTune() { if (!this.band) return null; if (!this.on) this.toggleMusic(); const n = this.pickTune(this.band.i + 1); this.band.at = this.x.currentTime + .55; return n; }
   sequence(now) { const b = this.band; if (b.set !== this.W.season) { this.pickTune(0); b.at = now + 1.2; } while (b.at < now + .55) { if (b.at < now) b.at = now + .05; this.stepBand(b, b.at); const t = b.t, e = 60 / t.bpm / 2 * (t.w ? 1.0 : 1); b.at += e * (b.step % 2 ? .94 : 1.06); b.step++; if (b.step >= t.len) { b.step = 0; b.pass++; if (b.pass >= (t.slow ? 2 : 4)) { this.finish(b.at, t); b.at += 3.2; this.pickTune(b.i + 1); } } } }

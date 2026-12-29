@@ -5,7 +5,7 @@ import { LITE, TINY, seg as SG, ring as RG } from './device.js';
 export { MAT };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { V };
-let seed = 7; export const rnd = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const r = (seed - 1) / 2147483646; return b === undefined ? r * a : a + r * (b - a); };
+let seed = 7; export const seedNow = () => seed; export const rnd = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const r = (seed - 1) / 2147483646; return b === undefined ? r * a : a + r * (b - a); };
 export const reseed = s => { seed = s; };
 // run fn without disturbing the shared random sequence
 export const quiet = fn => { const s = seed, r = fn(); seed = s; return r; };
@@ -50,12 +50,13 @@ export const G = {
   plane(w, h, a = 1, b = 1) { return memo(`P${w},${h},${a},${b}`, () => scaleUV(new THREE.PlaneGeometry(w, h, a, b), w, h)); },
   // tube along points; wrap: stripes-per-turn normalised uv for candy canes
   tube(pts, r, o = {}) {
+    if (pts.mesh) return pts.mesh(); // a limb of a tree remembers how it was drawn, so what climbs it later meets the same bark
     const { wrap = 0, closed = false, taper = null, cap = true, tension = .5 } = o, seg = SG(o.seg ?? Math.max(8, pts.length * 5)), rad = Math.max(o.rad ?? 10 , 3) > 5 ? RG(o.rad ?? 10) : o.rad;
     const cv = pts.length === 2 ? new THREE.LineCurve3(pts[0], pts[1]) : new THREE.CatmullRomCurve3(pts, closed, 'catmullrom', tension); const L = cv.getLength();
     const g = new THREE.TubeGeometry(cv, seg, r, rad, closed);
-    const u = g.attributes.uv.array; for (let i = 0; i < u.length; i += 2) { const a = u[i], b = u[i + 1]; if (wrap) { u[i] = b * wrap; u[i + 1] = a * L / (r * 6.28) * .8; } else { u[i] = a * L; u[i + 1] = b * 6.28 * r; } }
+    const u = g.attributes.uv.array, turns = o.turn ? 6.28 * r / o.turn : 0, around = turns > .6 ? Math.max(1, Math.round(turns)) * o.turn : 6.28 * r; for (let i = 0; i < u.length; i += 2) { const a = u[i], b = u[i + 1]; if (wrap) { u[i] = b * wrap; u[i + 1] = a * L / (r * 6.28) * .8; } else { u[i] = a * L; u[i + 1] = b * around; } }
     if (taper) { const p = g.attributes.position.array; for (let i = 0; i <= seg; i++) { const c = cv.getPointAt(i / seg), k = taper(i / seg); for (let j = 0; j <= rad; j++) { const q = (i * (rad + 1) + j) * 3; p[q] = c.x + (p[q] - c.x) * k; p[q + 1] = c.y + (p[q + 1] - c.y) * k; p[q + 2] = c.z + (p[q + 2] - c.z) * k; } } }
-    g.userData.ends = cap && !closed ? [pts[0], pts.at(-1), r] : null; return g;
+    g.userData.ends = cap && !closed ? [[pts[0], r * (taper ? taper(0) : 1)], [pts.at(-1), r * (taper ? taper(1) : 1)]] : null; return g;
   },
   ext(shape, depth, o = {}) { const { b = .01, seg = 2, cs = 12 } = o; return new THREE.ExtrudeGeometry(shape, { depth: Math.max(depth - 2 * b, .001), bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: seg, curveSegments: cs, bevelOffset: -b }).translate(0, 0, -depth / 2 + b); },
   gumdrop(r, h, q = r > .3 ? 14 : 9) { return memo(`g${r},${h},${q}`, () => G.lathe([[0, h], [r * .42, h * .97], [r * .72, h * .74], [r * .9, h * .4], [r, h * .12], [r * .96, 0]].reverse(), q)); },
@@ -125,7 +126,7 @@ export class Kit {
     }
     Bk.n = vi; const src = g.index ? g.index.array : null, ni = src ? src.length : c, Ib = b.index(ni), II = Ib.I; let k = Ib.n; const flip = tmpM.determinant() < 0;
     for (let i = 0; i < ni; i += 3) { const a = src ? src[i] : i, d = src ? src[i + 1] : i + 1, q = src ? src[i + 2] : i + 2; II[k++] = (flip ? d : a) + base; II[k++] = (flip ? a : d) + base; II[k++] = q + base; } Ib.n = k; b.nv += c; b.ni += ni;
-    if (g.userData.ends) { const [a0, a1, r] = g.userData.ends, sg = G.sph(r, 10, 6); for (const q of [a0, a1]) { const w = V(q.x, q.y, q.z); this.at(o.x || 0, o.y || 0, o.z || 0, o.ry || 0, () => this.add(sg, M, { x: w.x, y: w.y, z: w.z, c: M.name?.startsWith('stripe') ? 0xffffff : o.c, tw: o.tw }), 1, o.rx || 0, o.rz || 0); } }
+    if (g.userData.ends) { for (const [q, r] of g.userData.ends) { const w = V(q.x, q.y, q.z), sg = G.sph(r, 10, 6); this.at(o.x || 0, o.y || 0, o.z || 0, o.ry || 0, () => this.add(sg, M, { x: w.x, y: w.y, z: w.z, c: M.name?.startsWith('stripe') ? 0xffffff : o.c, tw: o.tw }), 1, o.rx || 0, o.rz || 0); } }
     return this;
   }
   // short-hands
@@ -133,7 +134,8 @@ export class Kit {
   bx(w, h, d, mat, x, y, z, o = {}) { return this.add(G.box(w, h, d, o.r, o.sg, MAT[mat]?.userData.grain), mat, { x, y: y + h / 2, z, ...o }); } // y = bottom
   cyl(rt, rb, h, mat, x, y, z, o = {}) { return this.add(G.cyl(rt, rb, h, o.seg || 20, o.open), mat, { x, y: y + h / 2, z, ...o }); }
   sph(r, mat, x, y, z, o = {}) { return this.add(G.sph(r, o.seg || 16, o.seg ? o.seg * .7 | 0 : 12), mat, { x, y, z, ...o }); }
-  tube(pts, r, mat, o = {}) { return this.add(G.tube(pts.map(p => Array.isArray(p) ? V(...p) : p), r, o), mat, o); }
+  // ridges and grain run along the wood, and meet themselves on the far side
+  tube(pts, r, mat, o = {}) { if (mat === 'bark' || o.sw) o = { sw: 1, turn: MAT[mat].userData.tile, ...o }; return this.add(G.tube(pts.map(p => Array.isArray(p) ? V(...p) : p), r, o), mat, o); }
   // beam between two points
   beam(a, b, w, h, mat = 'timber', o = {}) { const A = Array.isArray(a) ? V(...a) : a, B = Array.isArray(b) ? V(...b) : b, d = B.clone().sub(A), L = d.length(), m = A.clone().add(B).multiplyScalar(.5); const ry = Math.atan2(d.x, d.z), rx = -Math.asin(d.y / L); return this.add(G.box(w, h, L, o.r ?? .008, 1, MAT[mat]?.userData.grain), mat, { ...o, x: m.x, y: m.y, z: m.z, ry, rx }); }
   // axis-aligned collider given in local space
