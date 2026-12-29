@@ -38,6 +38,15 @@ Wild animals come and go as they please, so you never quite know who will be abo
 
 There is weather too: rain, thunderstorms, morning fog and sometimes a rainbow. On clear nights watch for shooting stars, and in winter for the northern lights.
 
+Bandit the collie keeps watch. When he stops with one paw in the air, press Space to see what he sees.
+
+Every season has its occasions:
+
+- **Winter:** Christmas, with trees, stockings and a toy train.
+- **Spring:** Juniper has a newborn foal who is just learning to stand, and Goldie's eggs hatch in the feed room. There is an egg hunt too: take the basket by the barn door.
+- **Summer:** Fourth of July. After dark, light the long fuse by the pond, pull up a chair and look up.
+- **Fall:** jack-o'-lanterns and friendly ghosts outside, a pumpkin to carve by the barn, and Thanksgiving dinner on the farmhouse table.
+
 The kitchen's back door opens onto an outdoor kitchen with a grill, a smoker and a long table. The camp fire is out past the front gate, with a tent, a guitar and marshmallows to roast.
 
 If it runs slowly, add `?q=low` to the address. `?q=tiny` is lighter still, and `?q=med` and `?q=high` also work. Phones and tablets start on `low`, and drop to `tiny` by themselves if the browser runs out of memory.

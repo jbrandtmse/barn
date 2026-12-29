@@ -17,6 +17,7 @@ import { buildHerd } from './minding.js';
 import { buildFx } from './fx.js';
 import { buildFun } from './fun.js';
 import { buildWild } from './wild/index.js';
+import { buildYear } from './year/index.js';
 import { buildRide } from './ride.js';
 import { buildWeather } from './weather.js';
 import { buildNight } from './nightsky.js';
@@ -52,13 +53,16 @@ async function boot() {
   const hit = W.hit = (x, z, y, R = .27, me, skip) => { const hh = W.house.hit(x, z, y, R, me, skip); if (hh) return hh; const a = grid.get(gk(x, z)); if (a) { for (const c of a[0]) if (inBox(c, x, z, y, R) && !skip?.has(c)) return c; for (const s of a[1]) { if (y > s.y1 - .15 || y + 1.5 < s.y0) continue; const dx = s.x1 - s.x0, dz = s.z1 - s.z0, t = Math.max(0, Math.min(1, ((x - s.x0) * dx + (z - s.z0) * dz) / (dx * dx + dz * dz))), ex = x - s.x0 - dx * t, ez = z - s.z0 - dz * t; if (ex * ex + ez * ez < (R + s.r) ** 2 && !skip?.has(s)) return s; } for (const t of a[2]) if ((x - t.x) ** 2 + (z - t.z) ** 2 < (R + t.r) ** 2 && !skip?.has(t)) return t; } for (const c of col) if (c.dyn && !c.off && inBox(c, x, z, y, R) && !skip?.has(c)) return c; if (me !== true) for (const b of W.beasts) if (b !== me && b.solid && Math.abs(b.y - y) < 1 && b.block(x, z, R) && !skip?.has(b)) return b; if (pondD(x, z) < .02 && !onDock(x, z) && !skip?.has(POND)) return POND; return (Math.abs(x) > 118 || z > 88 || z < -112) && !skip?.has(W) ? W : null; };
   const porchY = (x, z) => { const q = V(x, 0, z).applyMatrix4(W.porch.inv), lx = q.x, lz = q.z; if (lx > -2.7 && lx < 7 && lz > 4.3 && lz < 7.45) return W.farmY + .72; if (lx > .3 && lx < 3.4 && lz >= 7.45 && lz < 8.7) return W.farmY + .72 * (1 - (lz - 7.45) / 1.25); return W.house.patioY(lx, lz); }; W.farmY = terrain(FARM.x, FARM.z);
   const ground = W.ground_ = (x, z, y) => { if (inBarn(x, z)) { const s = stairY(x, z); if (s !== null && Math.abs(s - y) < .8) return s; return y > LOFT - .9 && onLoft(x, z) ? LOFT : FL; } const hg = W.house.ground(x, z, y); if (hg !== null) return hg; const g = terrain(x, z); if (Math.abs(x) < 2.4 && Math.abs(z) < 16.6) return Math.max(g, THREE.MathUtils.lerp(FL, g, (Math.abs(z) - 15.12) / 1.48)); if (Math.hypot(x - FARM.x, z - FARM.z) < 19) { const q = porchY(x, z); if (q !== null) return Math.max(q, g); } if (onDock(x, z)) return Math.max(g, dock.y + .02); return g; };
-  await step(62, 'Feeding the horses'); await buildHerd(W, step); buildFun(W); await buildWild(W); await buildRide(W);
+  await step(62, 'Feeding the horses'); await buildHerd(W, step); buildFun(W); await buildWild(W); await buildRide(W); await buildYear(W);
   await step(88, 'Lighting the lanterns'); W.stats = W.kit.finish(scene); rig.gi.prepare(); const post = W.post = new Post(renderer, CFG), groups = W.kit.groups; await buildWeather(W); await buildNight(W);
 
   /* seasons and time of day */
   const pm = new THREE.PMREMGenerator(renderer), envS = new THREE.Scene(), envSky = new THREE.Mesh(W.skyDome.geometry, W.skyDome.material); envSky.frustumCulled = false; envS.add(envSky, new THREE.Mesh(new THREE.CircleGeometry(700, 24).rotateX(-Math.PI / 2).translate(0, -6, 0), W.envGround = new THREE.MeshBasicMaterial())); let envRT = null;
   const env = () => { const g = U.uGnd.value; W.envGround.color.setRGB(g.r * .8, g.g * .8, g.b * .8); const o = envRT; const sE = W.skyDome.material.uniforms.uEnv; sE.value = 1; envRT = pm.fromScene(envS, .01, .1, 1000); sE.value = 0; scene.environment = envRT.texture; o?.dispose(); W.envDirty = false; }; W.env = env;
-  let fadeT = null, fade = 1; const setLook = (s, t) => { applyLook(W, s, t); $('bs').lastElementChild.textContent = SN[s]; $('bt').lastElementChild.textContent = TN[t]; $('bs').title = SN[s]; $('bt').title = TN[t]; env(); }; W.setLook = setLook;
+  let fadeT = null, fade = 1; const roomy = () => { // whatever the new season has put up, nobody is left shut inside it
+    if (!W.ready || W.sit || W.house.in) return; const p = W.p, H = W.ride, R = H ? .5 : .27, who = H || false, ok = (x, z) => !hit(x, z, ground(x, z, p.y), R, who), way = (x, z) => { for (let a = 0; a < 12; a++) { const u = Math.sin(a * .5236), v = Math.cos(a * .5236); let i = 1; while (i < 12 && ok(x + u * i * .16, z + v * i * .16)) i++; if (i === 12) return true; } return false; }; if (ok(p.x, p.z) && way(p.x, p.z)) return;
+    for (let r = .3; r < 7; r += .3) for (let a = 0; a < 16; a++) { const x = p.x + Math.sin(a * .3927) * r, z = p.z + Math.cos(a * .3927) * r; if (Math.abs(ground(x, z, p.y) - p.y) < .9 && ok(x, z) && way(x, z)) { p.x = x; p.z = z; p.y = ground(x, z, p.y); if (H) { H.x = x; H.z = z; } return; } } };
+  const setLook = (s, t) => { $('card').style.opacity = 0; applyLook(W, s, t); roomy(); $('bs').lastElementChild.textContent = SN[s]; $('bt').lastElementChild.textContent = TN[t]; $('bs').title = SN[s]; $('bt').title = TN[t]; env(); }; W.setLook = setLook;
   W.change = (s, t) => { if (fadeT) return; fadeT = { s, t, p: 0 }; W.sfx('chime', .5); };
   const nextSeason = () => W.change(SEASONS[(SEASONS.indexOf(W.season) + 1) % 4], W.time), nextTime = () => W.change(W.season, TIMES[(TIMES.indexOf(W.time) + 1) % 4]);
   { const s = QS.get('season'), t = QS.get('time'), S = SEASONS.includes(s) ? s : autoSeason(); setLook(S, TIMES.includes(t) ? t : S === 'winter' ? 'dusk' : 'gold'); }

@@ -1,6 +1,6 @@
 # Ideas for Little Texas Ranch
 
-Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round was built on 2026-12-29).
+Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round).
 
 ## Wildlife
 
@@ -30,7 +30,7 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 - [x] **16. Weather** (chosen). Rain on the tin roof, distant thunder, morning fog and a rainbow afterward.
 - [ ] **17. Moving time of day.** Sunrise to starlight without pressing a button.
 - [x] **18. Night sky** (chosen). Shooting stars, and northern lights in winter.
-- [ ] **19. Bandit follows you.** The collie walks along and alerts you to wildlife.
+- [x] **19. Bandit points out wildlife** (chosen, round two). He walks along with you, and stops, points and gives a soft woof when a wild animal is about.
 
 ## Practical
 
@@ -38,3 +38,9 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 - [ ] **21. Remember progress.** Keep horseshoes, season and settings between visits.
 - [ ] **22. Map and quick travel.** Jump to the barn, house, pond or camp fire.
 - [ ] **23. Photo button.** Save a clean picture to share.
+
+## Added on 2026-12-29, after the first round
+
+- [x] **24. Holidays through the year** (chosen, round two, big). Fireworks over the pond for the Fourth of July, glowing jack-o'-lanterns for Halloween, a Thanksgiving table in the farmhouse and an Easter egg hunt. Winter already has Christmas.
+- [ ] **25. Jumping course for Scout.** Rails and barrels in the pasture to ride over and around, with a timer and ribbons to hang in the barn.
+- [x] **26. New babies in spring** (chosen, round two, big). A newborn foal takes its first wobbly steps in the straw beside its mother, and a hen's eggs hatch while you watch.
