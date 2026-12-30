@@ -1,6 +1,6 @@
 # Ideas for Little Texas Ranch
 
-Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third; 21 is the fourth).
+Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third; 21 is the fourth; 13, 23 and 28 are the fifth).
 
 ## Wildlife
 
@@ -21,7 +21,7 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 
 - [x] **11. Sleigh ride in winter, hay wagon in other seasons** (chosen, big). A horse pulls you around the farm.
 - [ ] **12. Drive the tractor or truck** (big). For now the tractor only starts and the truck only honks.
-- [ ] **13. Fishing off the dock**, including ice fishing in winter.
+- [x] **13. Fishing off the dock** (chosen, round five), including ice fishing in winter.
 - [ ] **14. Wildlife journal.** Fills in a page for each animal you spot.
 - [ ] **15. Farm chores.** Gather eggs, feed and water the animals, and earn a ribbon.
 
@@ -37,10 +37,16 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 - [ ] **20. Real iPhone tune-up.** Test on a real phone, report what you see, and fix it.
 - [x] **21. Remember progress** (chosen, round four). Keep horseshoes, ribbons, season and settings between visits, with a save code for moving to another device and an icon for the Home Screen.
 - [ ] **22. Map and quick travel.** Jump to the barn, house, pond or camp fire.
-- [ ] **23. Photo button.** Save a clean picture to share.
+- [x] **23. Photo button** (chosen, round five). Save a clean picture to share.
 
 ## Added on 2026-12-29, after the first round
 
 - [x] **24. Holidays through the year** (chosen, round two, big). Fireworks over the pond for the Fourth of July, glowing jack-o'-lanterns for Halloween, a Thanksgiving table in the farmhouse and an Easter egg hunt. Winter already has Christmas.
 - [x] **25. Jumping course for Scout** (chosen, round three). Rails and barrels in the pasture to ride over and around, with a timer and ribbons to hang in the barn.
 - [x] **26. New babies in spring** (chosen, round two, big). A newborn foal takes its first wobbly steps in the straw beside its mother, and a hen's eggs hatch while you watch.
+
+## Added on 2026-12-29, after the fourth round
+
+- [ ] **27. Groom and dress up the horses.** Brush a dusty coat until it shines, comb and braid a mane, pick a saddle blanket, and tie a ribbon in a tail. The horse leans into the brush, and the farm remembers how each one looks.
+- [x] **28. Your own pictures on the farmhouse walls** (chosen, round five). Tap an empty frame and choose a photo, and it hangs there in a wooden frame. The picture stays on that device and is never sent anywhere.
+- [ ] **29. Barn dance on Saturday night** (big). Neighbors come by lantern light, the band plays in the barn, and the animals look on over the stall doors. Clap along, call the steps or saw the fiddle yourself.

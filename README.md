@@ -18,6 +18,7 @@ Or download [`barn.html`](barn.html) and open it. It is one self-contained file:
 | T | Next time of day |
 | Y | Change the weather |
 | M | Music on or off |
+| C | Take a picture |
 | P | Your progress and save code |
 | H | Help |
 
@@ -25,11 +26,13 @@ On a phone or tablet, the arrow buttons walk and turn, dragging looks around, an
 
 Ten lucky horseshoes are hidden around the farm.
 
-**Your progress is saved by itself**, in your own browser on your own device: the horseshoes, Scout's ribbons and best time, the season, the time of day and whether the music is on. There is no account, and nothing is sent anywhere. Press P, or click the horseshoe counter, to see how you are doing. The same page gives you a ten-character **save code** to type in on another device, and a way to start over.
+**Your progress is saved by itself**, in your own browser on your own device: the horseshoes, Scout's ribbons and best time, the fish you have caught, the season, the time of day and whether the music is on. There is no account, and nothing is sent anywhere. Press P, or click the horseshoe counter, to see how you are doing. The same page gives you a twelve-character **save code** to type in on another device, and a way to start over.
 
 To give the farm its own icon on an iPhone or iPad, open it in Safari, tap Share (on newer iPhones it is inside the menu button beside the web address) and choose Add to Home Screen. It then fills the whole screen. The icon keeps its own progress, separate from Safari's, so carry yours over with a save code. Chrome on Android and on a computer can install it too.
 
 The farmhouse door is never locked. Follow the lane up the hill from the barn, press Space at the door and walk in. Nobody is home, and nearly everything inside does something.
+
+**Take pictures and hang your own.** The camera button saves what you see, without the buttons, ready to keep or share. A dozen places on the farmhouse walls will take a photo of your own: walk up to a frame marked “saving this spot for you”, or look up at a picture that is already hanging, press Space and choose one. It gets a frame made to fit and, if you like, a brass nameplate. Your photos stay in your browser on your device. They are never uploaded, and a save code does not carry them.
 
 Maple is hitched up in front of the barn. Climb aboard and she takes you around the farm, in a sleigh in winter and a hay wagon the rest of the year. She knows the way: Up asks for a trot, and Down slows her, then stops her.
 
@@ -46,6 +49,8 @@ Wild animals come and go as they please, so you never quite know who will be abo
 There is weather too: rain, thunderstorms, morning fog and sometimes a rainbow. On clear nights watch for shooting stars, and in winter for the northern lights.
 
 Scout will carry you anywhere, and he likes to jump. His course is in the pasture past the corral: open the corral gate, climb up, and ride in under the arch. Hold Up and he canters. Press Space as he comes to a rail, then follow the arrow over five jumps and in and out of three barrels. There are five ribbons to win, and a board for them in the barn. If you would rather watch, hop down by the course board and send him round by himself.
+
+**There is a rod at the end of the dock.** Press Space to sit down, again to cast, and once more when the float goes under. Then tap or hold Space to reel in. There are eight kinds of catch in the pond, and what bites depends on the season, the hour and the rain. Everything goes back in the water. In winter there is a hole in the ice, a bucket to sit on and a thermos.
 
 Bandit the collie keeps watch. When he stops with one paw in the air, press Space to see what he sees.
 
