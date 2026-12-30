@@ -33,7 +33,7 @@ export async function chicks(W, ani) {
   const brood = () => { st.phase = 'brood'; st.T = 0; st.n = 0; st.cards = {}; st.growl = 0; st.S = null; eggs.eggs.forEach(E => { eggs.reset(E); E.ready = 0; E.key = null; delete E.nx; }); kids.forEach(k => { Object.assign(k, { mode: 'egg', alive: false, hid: 0, held: null, size: k.s0 ??= k.size }); k.b.tf = null; setWet(k.b, 0); }); drop(1); F.reset(); sitNest(1); };
   const leave = () => { st.phase = 'off'; kids.forEach(k => { k.alive = false; k.held = null; k.b.tf = null; }); drop(1); Object.assign(g.hg, HP); Object.assign(g.hp, HP); g.sleepy = 0; g.lift = 0; do { g.x = R(-1.6, 1.6); g.z = R(6, 21); } while (W.hit(g.x, g.z, .1, .2, true)); g.y = W.ground_(g.x, g.z, .1); g.tgt = null; g.wait = R(3); g.dnT = 0; };
   let was = null; W.looks.push((s) => { const on = s === 'spring'; N.visible = on; if (W.sit === seat && (!on || was !== 'spring')) W.sit = null; if (on && was !== 'spring') brood(); else if (!on && was === 'spring') leave(); else if (on) F.clock(); was = s; });
-  g.upd = dt => { if (st.phase === 'off') own.upd(dt); }; // her day is run from below, whether or not she is close by
+  Object.defineProperty(g, 'nest', { get: () => st.phase !== 'off' }); g.upd = dt => { if (st.phase === 'off') own.upd(dt); }; // her day is run from below, whether or not she is close by
   { const i = W.inter.find(q => q.b === g), w = i?.when; if (i) i.when = () => w() && (st.phase === 'off' || st.phase === 'family' && F.out()); }
 
   /* ---- hatching ---- */
