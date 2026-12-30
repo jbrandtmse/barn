@@ -1,0 +1,18 @@
+{
+  "id": "./barn.html",
+  "name": "Little Texas Ranch",
+  "short_name": "Texas Ranch",
+  "description": "A 3D country barn and farmhouse you can walk around, with horses, seasons and bluegrass.",
+  "start_url": "./barn.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14231a",
+  "theme_color": "#1f3527",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -18,11 +18,16 @@ Or download [`barn.html`](barn.html) and open it. It is one self-contained file:
 | T | Next time of day |
 | Y | Change the weather |
 | M | Music on or off |
+| P | Your progress and save code |
 | H | Help |
 
 On a phone or tablet, the arrow buttons walk and turn, dragging looks around, and the big red button does what Space does. Either way up works.
 
 Ten lucky horseshoes are hidden around the farm.
+
+**Your progress is saved by itself**, in your own browser on your own device: the horseshoes, Scout's ribbons and best time, the season, the time of day and whether the music is on. There is no account, and nothing is sent anywhere. Press P, or click the horseshoe counter, to see how you are doing. The same page gives you a ten-character **save code** to type in on another device, and a way to start over.
+
+To give the farm its own icon on an iPhone or iPad, open it in Safari, tap Share (on newer iPhones it is inside the menu button beside the web address) and choose Add to Home Screen. It then fills the whole screen. The icon keeps its own progress, separate from Safari's, so carry yours over with a save code. Chrome on Android and on a computer can install it too.
 
 The farmhouse door is never locked. Follow the lane up the hill from the barn, press Space at the door and walk in. Nobody is home, and nearly everything inside does something.
 
@@ -62,7 +67,7 @@ npm install
 npm run build
 ```
 
-This bundles `src/` into `barn.html`. The models, textures, music and sound effects are all generated in code, so there are no asset files.
+This bundles `src/` into `barn.html`. The models, textures, music and sound effects are all generated in code, so there are no asset files. The only pictures are the app icons in `icons/`, and those are portraits of Scout taken in the farm itself.
 
 ## Credits
 

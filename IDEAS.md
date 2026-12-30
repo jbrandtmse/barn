@@ -1,6 +1,6 @@
 # Ideas for Little Texas Ranch
 
-Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third).
+Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third; 21 is the fourth).
 
 ## Wildlife
 
@@ -35,7 +35,7 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 ## Practical
 
 - [ ] **20. Real iPhone tune-up.** Test on a real phone, report what you see, and fix it.
-- [ ] **21. Remember progress.** Keep horseshoes, season and settings between visits.
+- [x] **21. Remember progress** (chosen, round four). Keep horseshoes, ribbons, season and settings between visits, with a save code for moving to another device and an icon for the Home Screen.
 - [ ] **22. Map and quick travel.** Jump to the barn, house, pond or camp fire.
 - [ ] **23. Photo button.** Save a clean picture to share.
 
