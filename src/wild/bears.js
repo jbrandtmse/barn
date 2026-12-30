@@ -122,7 +122,7 @@ export async function bears(W, ani) {
   function* life() { let last = ''; for (;;) { const s = W.season, w = { forage: s === 'spring' ? 4 : 2.5, log: 2, berry: s === 'summer' ? 3 : s === 'fall' ? 1.6 : 0, sit: 1.6, scratch: 1.7, nap: W.time === 'dusk' ? .3 : 1.5, stroll: 1.5, watch: .6 }; if (wet > .4) { w.scratch = w.stroll = 0; w.nap = 0; w.sit = 3; } delete w[last]; let r = R(Object.values(w).reduce((a, b) => a + b, 0)); const k = Object.keys(w).find(q => (r -= w[q]) < 0) || 'forage'; last = mom.cur = k; yield* ACT[k](); yield; } }
 
   /* ---- somebody is coming ---- */
-  const lane = () => P.x > (P.z < 74.6 ? -2.75 : -9), wagon = () => !!W.rideOn?.(), reach = () => wagon() ? 7 : lane() ? 11.5 : 14; let told = 0;
+  const lane = () => P.x > (P.z < 74.6 ? -2.75 : -9), wagon = () => !!W.rideOn?.() || !!W.drive?.on, reach = () => wagon() ? 7 : lane() ? 11.5 : 14; let told = 0;
   function* flee(c) { c.close = 0; c.rig.over = null; c.rig.run = 0; c.watch = null; c.gaze = null; awake(c); yield* off(c, 1); if (R() < .7) fsay(c, 'cubbawl', .3); yield* climb(c, c.i, c.i ? 1.0 : 1.2, true); c.do(c.i ? 'drape' : 'straddle', .5); let b = R(4, 9); while (enc) { c.gaze = eye; if ((b -= c.dt) < 0) { b = R(9, 20); fsay(c, R() < .6 ? 'cubbawl' : 'cubhum', .24); } yield; } c.gaze = null; yield* pause(c, c.i ? 1.6 : .6); yield* down(c, c.i); const s = c.i ? 1 : -1; yield* go(c, mom.x + Math.cos(mom.yaw) * s * .75 + Math.sin(mom.yaw) * .3, mom.z - Math.sin(mom.yaw) * s * .75 + Math.cos(mom.yaw) * .3, 1.7, { run: 1 }); c.watch = mom; c.do('half', .4); fsay(c, 'cubhum', .35); yield* pause(c, 1.4); c.watch = null; yield* up(c); }
   const beside = () => Math.atan2(P.x - mom.x, P.z - mom.z), facing = r => turnTo(mom, beside(), r);
   function* meet() {

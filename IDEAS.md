@@ -1,6 +1,6 @@
 # Ideas for Little Texas Ranch
 
-Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third; 21 is the fourth; 13, 23 and 28 are the fifth).
+Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third; 21 is the fourth; 13, 23 and 28 are the fifth; 12 and 29 are the sixth).
 
 ## Wildlife
 
@@ -20,7 +20,7 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 ## Things to do
 
 - [x] **11. Sleigh ride in winter, hay wagon in other seasons** (chosen, big). A horse pulls you around the farm.
-- [ ] **12. Drive the tractor or truck** (big). For now the tractor only starts and the truck only honks.
+- [x] **12. Drive the tractor or truck** (chosen, round six, big). Both of them. The truck has a horn and room for Bandit; the tractor carries hay for the horses and the cattle.
 - [x] **13. Fishing off the dock** (chosen, round five), including ice fishing in winter.
 - [ ] **14. Wildlife journal.** Fills in a page for each animal you spot.
 - [ ] **15. Farm chores.** Gather eggs, feed and water the animals, and earn a ribbon.
@@ -49,4 +49,9 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 
 - [ ] **27. Groom and dress up the horses.** Brush a dusty coat until it shines, comb and braid a mane, pick a saddle blanket, and tie a ribbon in a tail. The horse leans into the brush, and the farm remembers how each one looks.
 - [x] **28. Your own pictures on the farmhouse walls** (chosen, round five). Tap an empty frame and choose a photo, and it hangs there in a wooden frame. The picture stays on that device and is never sent anywhere.
-- [ ] **29. Barn dance on Saturday night** (big). Neighbors come by lantern light, the band plays in the barn, and the animals look on over the stall doors. Clap along, call the steps or saw the fiddle yourself.
+- [x] **29. Barn dance on Saturday night** (chosen, round six, big). Neighbors come by lantern light, the band plays in the barn, and the animals look on over the stall doors. Clap along, call the steps or saw the fiddle yourself.
+
+## Added on 2026-12-30, after the fifth round
+
+- [ ] **30. Letters in the mailbox.** Family write her a short note on a small page, and it turns into a link to text her. When she opens it, the flag is up on the mailbox by the lane and the letter is waiting inside, in handwriting, to keep on the farmhouse desk. The words travel inside the link itself, so there is no account and nothing is stored anywhere else.
+- [ ] **31. Bake a pie from scratch.** Pick apples in the orchard, gather eggs from the hen house and get cream from Buttercup, then roll the dough and bake it in the farmhouse kitchen. The filling changes with the season. It cools on the windowsill, where Bandit takes an interest. Goes well with 15.

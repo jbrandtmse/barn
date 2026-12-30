@@ -11,7 +11,7 @@ Or download [`barn.html`](barn.html) and open it. It is one self-contained file:
 | Key | Action |
 | --- | --- |
 | Arrow keys | Walk and turn |
-| Space | Use whatever you're facing (pet, feed, ring, open, play, ride) |
+| Space | Use whatever you're facing (pet, feed, ring, open, play, ride, drive) |
 | Shift | Walk faster |
 | Drag | Look around |
 | N | Next season |
@@ -50,9 +50,13 @@ There is weather too: rain, thunderstorms, morning fog and sometimes a rainbow. 
 
 Scout will carry you anywhere, and he likes to jump. His course is in the pasture past the corral: open the corral gate, climb up, and ride in under the arch. Hold Up and he canters. Press Space as he comes to a rail, then follow the arrow over five jumps and in and out of three barrels. There are five ribbons to win, and a board for them in the barn. If you would rather watch, hop down by the course board and send him round by himself.
 
+**Somebody left the keys in the truck and the tractor.** Walk up to either one and climb in. Up goes, Down stops and then backs up, and Left and Right steer. The truck knows the lanes and will follow one by itself, Space is the horn, and Bandit rides along. The tractor carries four bales of hay: stop near the horses or the cattle and Space tosses one down. When you have stopped, Space lets you out, and they stay where you leave them.
+
 **There is a rod at the end of the dock.** Press Space to sit down, again to cast, and once more when the float goes under. Then tap or hold Space to reel in. There are eight kinds of catch in the pond, and what bites depends on the season, the hour and the rain. Everything goes back in the water. In winter there is a hole in the ice, a bucket to sit on and a thermos.
 
 Bandit the collie keeps watch. When he stops with one paw in the air, press Space to see what he sees.
+
+**Saturday night there is a dance in the barn.** Turn to the chalk sign by the front doors on any evening you like and press Space. The neighbors come up the drive by lantern light, the Little Texas String Band is already playing, and the horses watch over their stall doors. Clap along. Take Hank's hand and dance the reel yourself: he knows the steps for both of you. Stand beside Miss Opal and call the figures, and they will dance whatever you say. Or borrow Wendell's fiddle, hold Space, and play. When it is late, call the last waltz.
 
 Every season has its occasions:
 
@@ -76,7 +80,7 @@ This bundles `src/` into `barn.html`. The models, textures, music and sound effe
 
 ## Credits
 
-Built with [three.js](https://threejs.org) (MIT, see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)). The tunes are traditional and in the public domain.
+Built with [three.js](https://threejs.org) (MIT, see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)). The tunes are traditional and in the public domain. Several of the dance tunes were read from old settings collected in [The Fiddler's Companion](https://www.ibiblio.org/fiddlers/) and on [Nigel Gatherer's site](http://www.nigelgatherer.com/tunes/abc/abc3.html).
 
 ## License
 

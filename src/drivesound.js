@@ -1,0 +1,31 @@
+// What the truck and the tractor say. Each engine is one turn of the crank, struck cylinder by cylinder once, then looped at whatever speed the pedal asks for.
+import { SFX } from './audio.js';
+const R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const thump = (a, d, t, f, l, g, nf = 420) => { a.tone(d, t, [f * 1.3, f], l, { g, a: .002 }); a.noise(d, t, l * .7, { dec: 1, g: g * .8, F: [[nf, .9, 1]] }); };
+Object.assign(SFX, {
+  truckdoor(a, d, t) { a.metal(d, t, 860, [1, 1.7, 2.6], .10, .16); SFX.creak(a, d, t + .05, .75); thump(a, d, t + .72, 92, .22, .55, 480); a.metal(d, t + .73, 410, [1, 1.62, 2.4, 3.7], .22, .16); a.noise(d, t + .72, .20, { lp: 260, a: .004, r: .15, g: .34 }); },
+  climbup(a, d, t) { thump(a, d, t, 210, .07, .24, 1500); a.metal(d, t + .01, 640, [1, 1.9], .12, .06); thump(a, d, t + .34, 160, .08, .26, 1100); SFX.creak(a, d, t + .52, 1.6); a.metal(d, t + .60, 300, [1, 1.4, 2.2], .30, .07); },
+  crank(a, d, t, p, o) { const n = o.n ?? 6; for (let i = 0; i < n; i++) { const q = t + i * .135; a.voice(d, q, .12, { f: [58, 74, 52], p, br: .5, dist: 2.6, F: [[170, 1.4, 1.4], [620, 2, .5], [1900, 3, .12]], a: .02, r: .05, g: .34 }); } a.noise(d, t, n * .135, { F: [[1500, 3, 1]], am: [7.4, .5], a: .03, r: .06, g: .07 }); for (let i = 0; i < 3; i++) thump(a, d, t + n * .135 + i * .09, 62, .13, .5 - i * .06, 260); },
+  enginedies(a, d, t, p) { for (let i = 0; i < 5; i++) thump(a, d, t + i * (.09 + i * .035), (60 - i * 4) * p, .14, .42 - i * .06, 240); a.metal(d, t + .75, 900, [1, 1.8], .10, .05); },
+  gearshift(a, d, t, p) { thump(a, d, t, 150 * p, .05, .15, 900); a.metal(d, t + .02, 520 * p, [1, 1.7, 2.9], .07, .05); a.noise(d, t, .16, { F: [[[1900, 900], 2, 1]], a: .02, r: .1, g: .035 }); thump(a, d, t + .13, 118 * p, .06, .17, 700); },
+  handbrake(a, d, t) { for (let i = 0; i < 6; i++) { a.noise(d, t + i * .045, .012, { dec: 1, g: .60, F: [[2300, 2, 1]] }); a.metal(d, t + i * .045, 1300, [1, 1.6], .04, .09); } },
+  balethrow(a, d, t) { a.noise(d, t, .30, { F: [[[1800, 3600], .7, 1]], a: .05, r: .16, g: .20 }); thump(a, d, t + .62, 74, .20, .55, 420); a.noise(d, t + .62, .34, { dec: 1, g: .30, F: [[2600, .7, 1], [900, .7, .8]] }); },
+  bodythump(a, d, t, p) { thump(a, d, t, 84 * p, .16, .40, 420); a.metal(d, t + .01, 270 * p, [1, 1.5, 2.3], .22, .10); a.metal(d, t + .05, 1150, [1, 1.4], .06, .03); },
+  pawsup(a, d, t) { for (const [k, g] of [[0, .22], [.06, .18], [.17, .24], [.22, .18]]) { thump(a, d, t + k, 190, .05, g, 1300); a.noise(d, t + k, .03, { dec: 1, g: .10, F: [[3400, 2, 1]] }); } },
+  wiper(a, d, t, p) { a.noise(d, t, .42, { F: [[[620 * p, 880 * p, 700 * p], 3, 1]], a: .10, r: .16, g: .085 }); thump(a, d, t + .44, 130, .05, .09, 500); }
+});
+// one or two turns of the crankshaft: n blows, none of them quite alike
+const LOOPS = {
+  truck: { n: 12, sec: .4, res: [[62, .050, .75], [118, .030, .70], [235, .018, .55], [470, .011, .40], [930, .006, .22]], nz: .34, un: .16 },
+  truckL: { n: 12, sec: .4, res: [[74, .036, .65], [152, .026, .85], [300, .016, .85], [620, .010, .60], [1250, .006, .34]], nz: .60, un: .12 },
+  tractor: { n: 8, sec: .6, res: [[54, .055, .85], [97, .040, .80], [210, .022, .75], [430, .012, .55], [900, .007, .30]], nz: .60, un: .26 } };
+export function engineLoop(x, k) { const L = LOOPS[k], sr = 22050, N = Math.round(sr * L.sec), b = x.createBuffer(1, N, sr), y = b.getChannelData(0); let sd = 41 + k.length * 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, amp = Array.from({ length: L.n }, (_, i) => 1 - L.un * r() - (i % 4 === 2 ? L.un * .5 : 0)); let pk = 0;
+  for (let i = 0; i < L.n; i++) { const at = Math.round((i + (r() - .5) * .06) / L.n * N), ph = L.res.map(() => r() * .5); let lp = 0; for (let j = 0; j < N; j++) { const t = j / sr; if (t > .28) break; let v = 0; for (let m = 0; m < L.res.length; m++) { const [f, d, g] = L.res[m]; v += Math.sin(6.2832 * f * t + ph[m]) * Math.exp(-t / d) * g; } lp += ((r() * 2 - 1) - lp) * .35; v += lp * Math.exp(-t / .012) * L.nz * 3; y[(at + j + N) % N] += v * amp[i] * Math.min(1, t / .0012); } }
+  for (let i = 0; i < N; i++) pk = Math.max(pk, Math.abs(y[i])); for (let i = 0; i < N; i++) y[i] = Math.tanh(y[i] / pk * 3) * .6; return b; }
+export class Motor { // turns: crank speed as a share of the speed the loop was struck at
+  constructor(S, kind) { const x = this.x = S.x, g = v => { const n = x.createGain(); n.gain.value = v; return n; }, src = k => { const s = x.createBufferSource(); S.eng ??= {}; s.buffer = S.eng[k] ??= engineLoop(x, k); s.loop = true; s.start(); return s; };
+    this.out = g(0); this.lp = x.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 900; this.lp.Q.value = .4; const eq = (ty, f, q, g) => { const b = x.createBiquadFilter(); b.type = ty; b.frequency.value = f; b.Q.value = q; if (g) b.gain.value = g; return b; }, hp = eq('highpass', 48, .6), mid = eq('peaking', 560, .55, 13); /* a phone has no bottom end, so the growl has to live in the middle */ this.lp.connect(hp); hp.connect(mid); mid.connect(this.out); this.out.connect(S.fxB); this.src = kind === 'truck' ? [src('truck'), src('truckL')] : [src('tractor')]; this.g = this.src.map((s, i) => { const q = g(i ? 0 : 1); s.connect(q); q.connect(this.lp); return q; });
+    const n = this.fan = x.createBufferSource(); n.buffer = S.nb; n.loop = true; n.playbackRate.value = .7; const f = x.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 820; f.Q.value = .7; this.fg = g(0); n.connect(f); f.connect(this.fg); this.fg.connect(this.out); n.start(0, R(2)); this.src.push(n); this.kind = kind; }
+  set(turns, load, vol, inside) { const t = this.x.currentTime, p = (a, v, k = .09) => a.setTargetAtTime(v, t, k); for (const s of this.src) if (s !== this.fan) p(s.playbackRate, turns, .07); if (this.g[1]) { p(this.g[0].gain, 1 - load * .45); p(this.g[1].gain, .10 + load * .75); } p(this.out.gain, vol, .12); p(this.lp.frequency, (inside ? 1100 : 1800) + (inside ? 1100 : 1900) * load + turns * 160, .12); p(this.fg.gain, .012 + turns * .014); }
+  stop() { const t = this.x.currentTime; this.out.gain.setTargetAtTime(0, t, .10); setTimeout(() => { for (const s of this.src) { try { s.stop(); } catch { } } this.out.disconnect(); }, 900); }
+}

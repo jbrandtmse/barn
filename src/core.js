@@ -25,7 +25,7 @@ export const U = {
   uSnow: { value: 1 }, uTw: { value: [1, 1, 1, 1] },
   uSkyTop: { value: new THREE.Color() }, uSkyHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
   uStars: { value: 0 }, uCloud: { value: .5 }, uCloudCol: { value: new THREE.Color() }, uFogD: { value: .004 }, uDay: { value: 1 },
-  uLeaf: { value: new THREE.Color(1, 1, 1) }, uLeaf2: { value: new THREE.Color(1, 1, 1) }, uEye: { value: new THREE.Vector3() }, ...WU,
+  uLeaf: { value: new THREE.Color(1, 1, 1) }, uLeaf2: { value: new THREE.Color(1, 1, 1) }, uEye: { value: new THREE.Vector3() }, uDry: { value: 0 }, ...WU, // uDry: how far round the eye nothing falls, because there is a roof on the truck
 };
 THREE.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, U); };
 let pid = 0;
