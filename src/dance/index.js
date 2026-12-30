@@ -79,7 +79,7 @@ export function buildDance(W) {
   const trim = () => { while (S.list.length > 1 && last().t0 > S.t + 1.5) S.list.pop(); };
 
   /* ---- a line at the top of the screen for what is being called ---- */
-  const cap = document.getElementById('call'); let capT = 0; const caption = (s, sec = 3.4) => { if (!cap) return; if (s) cap.textContent = '“' + s + '!”'; cap.style.opacity = s ? 1 : 0; capT = s ? sec : 0; };
+  const cap = document.getElementById('call'), pr = document.getElementById('prompt'); let capT = 0; if (cap && pr) new ResizeObserver(() => cap.style.setProperty('--ph', pr.offsetHeight + 'px')).observe(pr); const caption = (s, sec = 3.4) => { if (!cap) return; if (s) cap.textContent = '“' + s + '!”'; cap.style.opacity = s ? 1 : 0; capT = s ? sec : 0; };
 
   /* ---- every frame ---- */
   const near2 = () => W.inside && !W.house.in && p.y < 1.6 && p.z > -4;
