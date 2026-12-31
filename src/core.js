@@ -271,12 +271,12 @@ export class Sun {
   constructor(scene, near, far) {
     this.half = [LITE ? 15 : 19, 120]; this.last = new THREE.Vector3(1e9, 0, 0); this.farDirty = true; this.fr = 0;
     this.l = [near, far].map((n, i) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.castShadow = true; l.shadow.mapSize.set(n, n); const c = l.shadow.camera, h = this.half[i]; c.left = c.bottom = -h; c.right = c.top = h; c.near = 1; c.far = i ? 420 : 130; l.shadow.bias = i ? -.0012 : -.0004; l.shadow.normalBias = i ? .22 : .035; l.shadow.radius = i ? 1.2 : 1.7; l.shadow.autoUpdate = false; scene.add(l, l.target); return l; });
-    this.dir = new THREE.Vector3(0, 1, 0);
+    this.dir = new THREE.Vector3(0, 1, 0); this.far = [-10, 0]; // where the wide, slow shadow map is centred
   }
   set(dir, col, k) { if (dir.distanceTo(this.dir) > .002) { this.dir.copy(dir); this.farDirty = true; this.last.set(1e9, 0, 0); } for (const l of this.l) { l.color.copy(col); l.intensity = k; } }
   place(i, x, y, z) { const l = this.l[i], h = this.half[i], tx = 2 * h / l.shadow.mapSize.x, d = this.dir; const r = new THREE.Vector3(d.z, 0, -d.x).normalize(), u = new THREE.Vector3().crossVectors(d, r), p = new THREE.Vector3(x, y, z); const a = p.dot(r), b = p.dot(u); p.addScaledVector(r, Math.round(a / tx) * tx - a).addScaledVector(u, Math.round(b / tx) * tx - b); l.target.position.copy(p); l.position.copy(p).addScaledVector(d, i ? 220 : 70); l.target.updateMatrixWorld(); l.updateMatrixWorld(); l.shadow.needsUpdate = true; }
   update(P, yaw, every, movers) {
-    this.fr++; if (this.farDirty) { this.farDirty = false; movers(false); this.place(1, -10, 0, 0); this.place(0, P.x, P.y, P.z); this.restore = movers; return; }
+    this.fr++; if (this.farDirty) { this.farDirty = false; movers(false); this.place(1, this.far[0], 0, this.far[1]); this.place(0, P.x, P.y, P.z); this.restore = movers; return; }
     if (this.restore) { this.restore(true); this.restore = null; }
     if (this.fr % every === 0) { const h = this.half[0] * .5; this.place(0, P.x - Math.sin(yaw) * h, P.y + 1, P.z - Math.cos(yaw) * h); }
   }

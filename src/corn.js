@@ -6,14 +6,14 @@ const R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() 
 
 // Flood out from (x, z) over open floor until everybody in who is reached, a little every frame so nobody feels it.
 // way(b) is then a few straight legs round the posts and through the doorways, null when there is no way (yet).
-export function flood(W, x, z, y, who, { cell = .3, r = .19, far = 22 } = {}) {
+export function flood(W, x, z, y, who, { cell = .3, r = .19, far = 22, rise = .24 } = {}) {
   const N = Math.ceil(far / cell), S = 2 * N + 1, from = new Int32Array(S * S).fill(-1), Y = new Float32Array(S * S), X = i => x + (i % S - N) * cell, Z = i => z + ((i / S | 0) - N) * cell, goal = new Map(), door = new Map();
   const line = (ax, az, bx, bz, h, q = .18) => { const n = Math.ceil(hyp(bx - ax, bz - az) / .15); for (let i = 1; i <= n; i++) if (W.hit(ax + (bx - ax) * i / n, az + (bz - az) * i / n, h, q, true)) return false; return true; };
   for (const b of who) { const i = Math.round((b.x - x) / cell) + N, j = Math.round((b.z - z) / cell) + N; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) if (i + u >= 0 && j + v >= 0 && i + u < S && j + v < S) { const c = (j + v) * S + i + u; goal.has(c) ? goal.get(c).push(b) : goal.set(c, [b]); } }
   const Q = [N * S + N]; from[Q[0]] = Q[0]; Y[Q[0]] = y;
   let k = 0; const F = { done: false, reached: () => door.size, step(n) { for (; n > 0 && k < Q.length && door.size < who.length; k++, n--) {
     const c = Q[k], cx = X(c), cz = Z(c), i = c % S, j = c / S | 0; for (const b of goal.get(c) || []) if (!door.has(b) && Math.abs(b.y - Y[c]) < .6 && line(b.x, b.z, cx, cz, b.y, .12)) door.set(b, c);
-    for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (i + u < 0 || j + v < 0 || i + u >= S || j + v >= S) continue; const n = c + u + v * S; if (from[n] !== -1) continue; const h = W.ground_(X(n), Z(n), Y[c]); from[n] = -2; if (Math.abs(h - Y[c]) > .24 || W.hit(X(n), Z(n), h, r, true)) continue; from[n] = c; Y[n] = h; Q.push(n); }
+    for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (i + u < 0 || j + v < 0 || i + u >= S || j + v >= S) continue; const n = c + u + v * S; if (from[n] !== -1) continue; const h = W.ground_(X(n), Z(n), Y[c]); from[n] = -2; if (Math.abs(h - Y[c]) > rise || W.hit(X(n), Z(n), h, r, true)) continue; from[n] = c; Y[n] = h; Q.push(n); }
   } F.done = k >= Q.length || door.size >= who.length; return F; }, way: b => { let c = door.get(b); if (c === undefined) return null; const cells = [c]; while (from[c] !== c) cells.push(c = from[c]); const out = []; let px = b.x, pz = b.z, i = -1; while (i < cells.length - 1) { let j = i; while (j < cells.length - 1 && line(px, pz, X(cells[j + 1]), Z(cells[j + 1]), Y[cells[j + 1]])) j++; if (j === i) j++; i = j; px = X(cells[i]); pz = Z(cells[i]); out.push([px, pz]); } return out; } };
   return F;
 }

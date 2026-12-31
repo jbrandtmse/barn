@@ -104,8 +104,8 @@ export async function buildWeather(W) { const T0 = performance.now();
   W.wxScene = S;
 
   /* ---- soaked ground and a ringed pond ---- */
-  MAT.ground.defines.GB_GROUND = 1; const need = (s, a, b) => { if (!s.fragmentShader.includes(a)) console.warn('weather: shader moved: ' + a); s.fragmentShader = s.fragmentShader.replace(a, b); };
-  patch(MAT.ground, s => need(s, '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + WETGROUND));
+  MAT.ground.defines.GB_GROUND = MAT.groundT.defines.GB_GROUND = 1; const need = (s, a, b) => { if (!s.fragmentShader.includes(a)) console.warn('weather: shader moved: ' + a); s.fragmentShader = s.fragmentShader.replace(a, b); };
+  for (const g of [MAT.ground, MAT.groundT]) patch(g, s => need(s, '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + WETGROUND));
   patch(MAT.pondwater, s => { need(s, '{ vec2 q = vWP.xz; float e = .02, a = wv(q);', '{ vec2 q = vWP.xz; float e = .02, a = wv(q); vec2 rr = uRain > .01 ? rnRip(q, uTime * 1.6) * uRain * smoothstep(46., 9., length(vViewPosition)) * .95 + rnRip(q * 1.7 + 5., uTime * 1.9) * uRain * smoothstep(26., 5., length(vViewPosition)) * .7 : vec2(0.);'); need(s, "(a - wv(q + vec2(0., e))) / e, 0.)).xyz * .8);", "(a - wv(q + vec2(0., e))) / e, 0.)).xyz * .8 + (viewMatrix * vec4(rr.x, 0., rr.y, 0.)).xyz);"); });
 
   /* ---- lightning, far off and soft ---- */

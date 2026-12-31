@@ -6,6 +6,7 @@ import { std, ctex } from './materials.js';
 import { terrain, fence, swingLimb, CORRAL, POND, FARM, GARDEN, ORCH, pondD, laneD, vn } from './land.js';
 import * as P from './props.js';
 import { buildHouse } from './house.js';
+import { GAP } from './trail/plan.js';
 import { scarecrow } from './scarecrow.js';
 const W0 = 0xf4efe4, PI = Math.PI, L = p => p.map(q => V(...q)), TC = 0xb79a78;
 
@@ -49,7 +50,7 @@ export function buildYard(W) {
   /* ---- oak tire swing ---- */
   k.at(W.oak.x + 2.1, 0, W.oak.z - 1.6, .4, () => { k.at(0, 4.7, 0, 0, () => { W.swing = k.group(q => { q.tube([V(0, 0, 0), V(0, -3.3, 0)], .014, 'rope', { c: 0xd8c49a, rad: 6 }); q.add(G.tor(.33, .115, 30, 12), 'rubber', { y: -3.7, c: 0x2c2a28 }); }); }); { const p = k.wp(0, 4.7, 0); quiet(() => k.world(() => swingLimb(W, p.x, p.y, p.z))); rnd(); rnd(); rnd(); } /* a bare pole used to take three throws of the dice */ W.swingAt = k.wp(0, 1.0, 0); });
   /* ---- pasture fences and bales down the hill ---- */
-  k.room('far'); const pf = { h: 1.2, rails: [.38, .74, 1.08], step: 3, mat: 'paint', c: W0, rt: .035, rw: .15 }; fence(k, [[2.6, 74], [2.6, 27]], pf); fence(k, [[-2.6, 74], [-2.6, 30]], pf); fence(k, [[2.6, 40], [48, 40], [92, 30], [104, -18], [70, -48], [40, -40], [36, -14]], { ...pf, step: 3.4 }); fence(k, [[-2.6, 44], [-40, 46], [-58, 26], [-60, -10], [-40, -13]], { ...pf, step: 3.4 }); fence(k, [[-43.54, -51.54], [-37.6, -46.5], [-31.8, -39.7], [-27.6, -34.4], [-27, -13], [-62, -12]], { h: 1.05, rails: [.4, .85], step: 2.8, c: 0xa89a88 });
+  k.room('far'); const pf = { h: 1.2, rails: [.38, .74, 1.08], step: 3, mat: 'paint', c: W0, rt: .035, rw: .15 }; fence(k, [[2.6, 74], [2.6, 27]], pf); fence(k, [[-2.6, 74], [-2.6, 30]], pf); { const o = { ...pf, step: 3.4 }, s0 = seedNow(); fence(k.fresh(), [[2.6, 40], [48, 40], [92, 30], [104, -18], [70, -48], [40, -40], [36, -14]], o); const s1 = seedNow(), [A, B] = GAP; reseed(s0); fence(k, [[2.6, 40], [48, 40], [92, 30], [104, -18], A], o); fence(k, [B, [70, -48], [40, -40], [36, -14]], o); reseed(s1); } /* the back gate hangs in the gap; the dice end up where they always did */ fence(k, [[-2.6, 44], [-40, 46], [-58, 26], [-60, -10], [-40, -13]], { ...pf, step: 3.4 }); fence(k, [[-43.54, -51.54], [-37.6, -46.5], [-31.8, -39.7], [-27.6, -34.4], [-27, -13], [-62, -12]], { h: 1.05, rails: [.4, .85], step: 2.8, c: 0xa89a88 });
   for (const [x, z, a] of [[56, 6, .4], [62, 20, 1.6], [72, -10, 2.2], [80, 14, .1], [52, -20, 1], [66, -28, 2.7], [-34, 38, .4], [-48, 36, 1.4]]) { const y = terrain(x, z); k.at(x, y + .72, z, a, () => { k.add(G.cyl(.76, .76, 1.25, 30, false, 2), 'hay', { rz: PI / 2, c: 0xeadfae }); rollEnds(k); for (let i = -2; i <= 2; i++) k.add(G.tor(.765, .008, 30, 4), 'rope', { x: i * .22, ry: PI / 2, c: 0xd8d4c8 }); k.capAt(...k.wp(0, .66, 0).toArray(), .62, .2, .75); }); k.colliders.push({ x0: x - .8, x1: x + .8, z0: z - .8, z1: z + .8, y0: y - 2, y1: y + 1.5 }); }
   k.room('farm'); farmhouse(k, W); garden(k, W);
 }

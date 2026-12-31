@@ -22,13 +22,14 @@ const LINES = {
   heron: ['He has been told it is a bird. He thinks it is a fence post with plans.', 'They have both been holding still for a while now. Bandit blinked first.', 'It has not moved since Tuesday, as far as he can tell. He respects that.'],
   turtles: ['He has counted five. One of them is on top of another one, so he counted again.', 'They have not moved. He finds this suspicious.', 'You cannot herd them. He has thought about it from every side.'],
   frogs: ['It was a leaf. Then it blinked.', 'Very small, very green, and it was here a moment ago.'],
+  mustangs: ['He herds. They do not get herded. He has decided to call it a draw.', 'He knows a horse when he sees one. These ones do not know a dog.'],
   turkeys: ['Somebody left the gate open on some very large chickens. It was not him.', 'The big one is doing the thing with his tail. Bandit has decided not to take it personally.', 'He tried to count them. They tried to count him.'] };
-const NAME = { bears: 'the bears', fox: 'the fox', deer: 'the deer', raccoons: 'the raccoons', rabbits: 'a rabbit', squirrels: 'a squirrel', chipmunks: 'a chipmunk', hawk: 'the hawk', geese: 'the visiting geese', heron: 'the heron', turtles: 'the turtles', frogs: 'a frog', turkeys: 'the wild turkeys' };
+const NAME = { bears: 'the bears', fox: 'the fox', deer: 'the deer', raccoons: 'the raccoons', rabbits: 'a rabbit', squirrels: 'a squirrel', chipmunks: 'a chipmunk', hawk: 'the hawk', geese: 'the visiting geese', heron: 'the heron', turtles: 'the turtles', frogs: 'a frog', turkeys: 'the wild turkeys', mustangs: 'the wild horses' };
 
 export async function lookout(W, ani) {
   // what stands about on the farm and hides things: firs down to the ground, crowns on a bare trunk
-  const TREES = W.trunks.map(([x, z, r]) => { const y = terrain(x, z); return r < .23 ? { x, z, y, r: 2.0, lo: 1.5, hi: 4.4 } : r >= .4 ? { x, z, y, r: 9.5 * r, lo: 8 * r, hi: 24 * r } : { x, z, y, r: 8.6 * r, lo: .3, hi: 36 * r, fir: 1 }; });
-  const leafy = (x0, y0, z0, x1, y1, z1) => { const dx = x1 - x0, dz = z1 - z0, L = dx * dx + dz * dz || 1e-6; for (const t of TREES) { const u = ((t.x - x0) * dx + (t.z - z0) * dz) / L; if (u < .02 || u > .995) continue; const d = Math.hypot(x0 + dx * u - t.x, z0 + dz * u - t.z), h = y0 + (y1 - y0) * u - t.y; if (h < -1 || h > t.hi) continue; if (t.fir ? d < Math.max(.3, t.r * (1 - h / t.hi)) : h > t.lo ? d < t.r * (W.season === 'winter' ? .25 : .9) : d < .34) return true; } return false; };
+  const [NEAR, OUT] = [0, 1].map(k => W.trunks.filter(t => (t[3] || 0) === k).map(([x, z, r]) => { const y = terrain(x, z); return r < .23 ? { x, z, y, r: 2.0, lo: 1.5, hi: 4.4 } : r >= .4 ? { x, z, y, r: 9.5 * r, lo: 8 * r, hi: 24 * r } : { x, z, y, r: 8.6 * r, lo: .3, hi: 36 * r, fir: 1 }; })); // the farm's trees, and the ones along the trail
+  const leafy = (x0, y0, z0, x1, y1, z1) => { const dx = x1 - x0, dz = z1 - z0, L = dx * dx + dz * dz || 1e-6; for (const t of W.trail.on ? OUT : NEAR) { const u = ((t.x - x0) * dx + (t.z - z0) * dz) / L; if (u < .02 || u > .995) continue; const d = Math.hypot(x0 + dx * u - t.x, z0 + dz * u - t.z), h = y0 + (y1 - y0) * u - t.y; if (h < -1 || h > t.hi) continue; if (t.fir ? d < Math.max(.3, t.r * (1 - h / t.hi)) : h > t.lo ? d < t.r * (W.season === 'winter' ? .25 : .9) : d < .34) return true; } return false; };
   const dog = W.dog, P = W.p, H = W.house, own = dog.upd, bun = W.beasts.find(b => b.id === 'bunny'), v3 = V(), up = b => b && b.vis && (!b.root || b.root.visible);
   const FAM = [
     { k: 'bears', r: 44, h: .75, s: 2.6, all: () => W.season === 'winter' ? [] : [W.bears.mom, ...W.bears.cubs] },
@@ -43,7 +44,8 @@ export async function lookout(W, ani) {
     { k: 'heron', r: 40, h: .8, s: 1.9, all: () => W.heron?.all.filter(b => b.st === 'stand') || [] },
     { k: 'turtles', r: 20, h: .06, s: 1.2, near: 4, all: () => W.pondlife?.turtles?.all.filter(b => b.st === 'bask') || [] },
     { k: 'frogs', r: 9, h: .04, s: .45, near: 2.6, all: () => W.pondlife?.frogs?.all.filter(b => b.st === 'sit') || [] },
-    { k: 'turkeys', r: 48, h: .5, s: 1.8, all: () => W.turkeys?.spot() || [] }];
+    { k: 'turkeys', r: 48, h: .5, s: 1.8, all: () => W.turkeys?.spot() || [] },
+    { k: 'mustangs', r: 58, h: 1.3, s: 3.2, all: () => W.band?.spot() || [] }];
   for (const F of FAM) { F.cool = R(0, 10); F.was = false; F.n = 0; }
   const A = W.lookout = { st: 'off', F: null, b: null, t: 0, k: 0, rest: 20, praise: 0, FAM };
   // can you see it from where you stand? hills, the barn and the house get in the way

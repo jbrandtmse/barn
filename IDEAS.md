@@ -1,6 +1,6 @@
 # Ideas for Little Texas Ranch
 
-Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third; 21 is the fourth; 13, 23 and 28 are the fifth; 12 and 29 are the sixth).
+Proposed on 2026-12-29. **Chosen** means it was picked for the first round of work. Ticked boxes are finished (the first round went live on 2026-12-29; 19, 24 and 26 are the second round; 7, 8 and 25 are the third; 21 is the fourth; 13, 23 and 28 are the fifth; 12 and 29 are the sixth; 33 is the seventh).
 
 ## Wildlife
 
@@ -55,3 +55,9 @@ Proposed on 2026-12-29. **Chosen** means it was picked for the first round of wo
 
 - [ ] **30. Letters in the mailbox.** Family write her a short note on a small page, and it turns into a link to text her. When she opens it, the flag is up on the mailbox by the lane and the letter is waiting inside, in handwriting, to keep on the farmhouse desk. The words travel inside the link itself, so there is no account and nothing is stored anywhere else.
 - [ ] **31. Bake a pie from scratch.** Pick apples in the orchard, gather eggs from the hen house and get cream from Buttercup, then roll the dough and bake it in the farmhouse kitchen. The filling changes with the season. It cools on the windowsill, where Bandit takes an interest. Goes well with 15.
+
+## Added on 2026-12-30, after the sixth round
+
+- [ ] **32. A horse of her own** (big). Pick the coat, the mane, the socks and the blaze, choose a name, and that horse moves into the barn with a brass nameplate on the stall. It could be a horse she used to have. It comes when she calls, and she can ride it. Goes well with 27.
+- [x] **33. Trail ride** (chosen, round seven, big). Open the back gate and ride out past the farm: through the woods, across a shallow creek and up to a lookout with the whole ranch below. It looks different in every season, and wildlife may or may not be about. Best at sunset.
+- [ ] **34. A garden that grows between visits.** Plant seeds in an empty bed and water them, and they grow by the real calendar, so there is something new to see each time she comes back. Pick what is ripe for the kitchen or for the horses. Nothing dies if she is away for a while.

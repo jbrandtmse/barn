@@ -26,7 +26,7 @@ On a phone or tablet, the arrow buttons walk and turn, dragging looks around, an
 
 Ten lucky horseshoes are hidden around the farm.
 
-**Your progress is saved by itself**, in your own browser on your own device: the horseshoes, Scout's ribbons and best time, the fish you have caught, the season, the time of day and whether the music is on. There is no account, and nothing is sent anywhere. Press P, or click the horseshoe counter, to see how you are doing. The same page gives you a twelve-character **save code** to type in on another device, and a way to start over.
+**Your progress is saved by itself**, in your own browser on your own device: the horseshoes, Scout's ribbons and best time, the fish you have caught, the trail book, the season, the time of day and whether the music is on. There is no account, and nothing is sent anywhere. Press P, or click the horseshoe counter, to see how you are doing. The same page gives you a twelve-character **save code** to type in on another device, and a way to start over.
 
 To give the farm its own icon on an iPhone or iPad, open it in Safari, tap Share (on newer iPhones it is inside the menu button beside the web address) and choose Add to Home Screen. It then fills the whole screen. The icon keeps its own progress, separate from Safari's, so carry yours over with a save code. Chrome on Android and on a computer can install it too.
 
@@ -44,6 +44,7 @@ Wild animals come and go as they please, so you never quite know who will be abo
 - **By the big oak:** squirrels and chipmunks around the bird feeder, and a hawk on the dead tree.
 - **In the orchard:** wild turkeys. In spring the toms fan their tails.
 - **Out in the fields:** a fox, from late afternoon on.
+- **In the high meadow, out on the trail:** a band of wild horses.
 - **In the garden:** butterflies, bees and hummingbirds in the warm months. Bats come out at dusk.
 
 There is weather too: rain, thunderstorms, morning fog and sometimes a rainbow. On clear nights watch for shooting stars, and in winter for the northern lights.
@@ -53,6 +54,8 @@ Scout will carry you anywhere, and he likes to jump. His course is in the pastur
 **Somebody left the keys in the truck and the tractor.** Walk up to either one and climb in. Up goes, Down stops and then backs up, and Left and Right steer. The truck knows the lanes and will follow one by itself, Space is the horn, and Bandit rides along. The tractor carries four bales of hay: stop near the horses or the cattle and Space tosses one down. When you have stopped, Space lets you out, and they stay where you leave them.
 
 **There is a rod at the end of the dock.** Press Space to sit down, again to cast, and once more when the float goes under. Then tap or hold Space to reel in. There are eight kinds of catch in the pond, and what bites depends on the season, the hour and the rain. Everything goes back in the water. In winter there is a hole in the ice, a bucket to sit on and a thermos.
+
+**Ride out for the afternoon.** There is a back gate in the far corner of Scout's pasture, and a trail on the other side of it. It goes through the woods, over a creek and around a hill to Supper Bell Point, where the whole ranch is laid out below you, then home by the high meadow, a little waterfall and a footbridge. Scout keeps to the path by himself, so all you have to do is hold Up and look around. Let him have a drink at the ford, ring the bell at the top, sit on the bench and sign the trail book. It looks different in every season, and golden hour is the time to be up there. If you are on foot, whistle and he will come. Some days there is a band of wild horses in the meadow. Ride up slowly.
 
 Bandit the collie keeps watch. When he stops with one paw in the air, press Space to see what he sees.
 
